@@ -7,10 +7,10 @@ import others from "~/data/others.json";
     others.webrings.map((i) => (
 		<div class="flex gap-2">
 			<span class="flex gap-1">
-				<a href={i.prev}>{'<-'}</a>
+				<a class="inline-flex min-h-6 min-w-6 items-center justify-center" href={i.prev} aria-label={`${i.text}: previous site`}>{'<-'}</a>
 				<span>{i.text}</span>
-				<a href={i.next}>{'->'}</a>
-				{i.rand && <a href={i.rand}>{'rnd'}</a>}
+				<a class="inline-flex min-h-6 min-w-6 items-center justify-center" href={i.next} aria-label={`${i.text}: next site`}>{'->'}</a>
+				{i.rand && <a class="inline-flex min-h-6 min-w-6 items-center justify-center" href={i.rand} aria-label={`${i.text}: random site`}>{'rnd'}</a>}
 			</span>
 		</div>
 	))

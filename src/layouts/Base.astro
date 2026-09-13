@@ -5,7 +5,7 @@ import Metadata from "~/components/layout/Metadata.astro";
 import Header from "~/components/layout/Header.astro";
 import Footer from "~/components/layout/Footer.astro";
 
-const { title, desc, feedBase, showHeader = true, showFooter = true } = Astro.props;
+const { title, desc, feedBase, showHeader = false, showFooter = true } = Astro.props;
 ---
 
 <!doctype html>
@@ -15,8 +15,12 @@ const { title, desc, feedBase, showHeader = true, showFooter = true } = Astro.pr
 	<body
 		class="bg-yang text-yin dark:bg-yin dark:text-yang p-4 sm:p-8 font-sans text-pretty max-w-6xl [--section-accent:var(--color-yin-7)] dark:[--section-accent:var(--color-yin-2)]"
 	>
-		<!-- todo: fix -->
-		<a href="#content" class="hidden selection:inline">skip to content</a>
+		<a
+			href="#content"
+			class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:rounded-sm focus:bg-yang focus:px-3 focus:py-2 focus:text-yin focus:outline-2 dark:focus:bg-yin dark:focus:text-yang"
+		>
+			skip to content
+		</a>
 		{showHeader && <Header />}
 
 		<slot />

@@ -5,8 +5,9 @@ import Icon from "~/components/ui/Icon.astro";
 <button
 	id="theme-toggle"
 	type="button"
-	aria-label="toggle dark mode"
-	class="text-purple-7 dark:text-purple-2"
+	aria-label="Dark mode"
+	aria-pressed="false"
+	class="inline-flex size-6 items-center justify-center text-purple-7 dark:text-purple-2"
 >
 	<Icon name="fa-solid fa-moon" class="dark:hidden" />
 	<Icon name="fa-solid fa-sun" class="hidden dark:inline" />
@@ -14,8 +15,14 @@ import Icon from "~/components/ui/Icon.astro";
 
 <script>
 	const btn = document.getElementById("theme-toggle");
+	const updateButton = (dark: boolean) => {
+		btn?.setAttribute("aria-pressed", String(dark));
+	};
+
+	updateButton(document.documentElement.classList.contains("dark"));
 	btn?.addEventListener("click", () => {
 		const dark = document.documentElement.classList.toggle("dark");
 		localStorage.setItem("theme", dark ? "dark" : "light");
+		updateButton(dark);
 	});
 </script>

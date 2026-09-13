@@ -12,14 +12,13 @@ interface Props {
 
 const {headings, xstyle, theme} = Astro.props;
 
-const head = headings.filter((h) => h.depth >= 3 && h.slug != "footnote-label");
+const head = headings.filter((h) => h.depth >= 2 && h.slug != "footnote-label");
 ---
 
-<Box title="table of contents" xstyle={xstyle + " my-2"} theme={theme}>
-	<ul>
-	{ head.length > 1 && head.map((i) => {
-		return <li><a class="" href={'#' + i.slug}>{i.text}</a></li>	
-	})
-	}
-	</ul>
-</Box>
+{head.length > 1 && (
+	<Box title="table of contents" xstyle={xstyle + " my-2"} theme={theme}>
+		<ul>
+			{head.map((i) => <li><a href={'#' + i.slug}>{i.text}</a></li>)}
+		</ul>
+	</Box>
+)}

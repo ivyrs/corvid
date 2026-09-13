@@ -17,16 +17,16 @@ const { title, desc, date, icon, publish, path, headingClass } = Astro.props;
 ---
 
 <div class="mb-2 flex flex-col gap-px">
-	<h2 class:list={["text-lg font-bold flex items-center gap-2", headingClass]}>
-		{icon && <Icon name={icon} />}
+	<div class:list={["flex items-center gap-2", headingClass]}>
+		{icon && <Icon name={icon} aria-hidden="true" />}
 		<Breadcrumbs title={title} path={path} />
-	</h2>
-<div class="text-yin-7 dark:text-yin-3">
-	{desc && <p>{desc}</p>}
-	{date && (
-		<div class="mt-1 whitespace-nowrap">
-			<DateWithIcon date={date} />
-		</div>
-	)}
-</div>
+	</div>
+	<div class="text-yin-7 dark:text-yin-3">
+		{desc && <p>{desc}</p>}
+		{date && (
+			<div class="mt-1 whitespace-nowrap">
+				<DateWithIcon date={date} />
+			</div>
+		)}
+	</div>
 </div>

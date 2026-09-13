@@ -28,7 +28,7 @@ export default defineConfig({
 		processor: unified({
 			remarkRehype: {
 				footnoteLabel: "footnotes",
-				footnoteLabelTagName: "h3",
+				footnoteLabelTagName: "h2",
 				footnoteBackLabel: "Back to reference 1",
 			},
 			rehypePlugins: [
@@ -41,19 +41,24 @@ export default defineConfig({
 						content: {
 							type: "element",
 							tagName: "i",
-							properties: { className: ["fa-solid", "fa-link"] },
+							properties: {
+								className: ["fa-solid", "fa-link"],
+								ariaHidden: "true",
+							},
 							children: [],
 						},
 						headingProperties: {
 							className: ["anchor", "group"],
 						},
 						properties: {
+							ariaLabel: "Link to this section",
 							className: [
 								"ml-3",
 								"text-base",
 								"anchor-link",
 								"opacity-0",
 								"group-hover:opacity-100",
+								"focus:opacity-100",
 								"transition-opacity",
 								"duration-100",
 							],

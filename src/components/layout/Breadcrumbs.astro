@@ -37,9 +37,11 @@ const breadcrumbs = [
 						<span class="text-yin-7 dark:text-yin-3">/</span>
 					</>
 				) : (
-					<span aria-current="page" class="text-yin dark:text-yang">
-						{crumb.label}
-					</span>
+					<h1 class="text-lg font-bold">
+						<span aria-current="page" class="text-yin dark:text-yang">
+							{crumb.label}
+						</span>
+					</h1>
 				)}
 			</li>
 		))}

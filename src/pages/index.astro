@@ -10,7 +10,9 @@ import Etc from "~/components/homepage/Etc.astro";
 ---
 
 <Base showHeader={false}>
-	<div class="grid grid-cols-1 md:grid-cols-3 gap-y-8 md:gap-x-8">
+	<main id="content" tabindex="-1">
+		<h1 class="sr-only">ivyro.se</h1>
+		<div class="grid grid-cols-1 md:grid-cols-3 gap-y-8 md:gap-x-8">
 		<!-- intro / about -->
 		<div class="md:col-span-2">
 			<About />
@@ -38,5 +40,6 @@ import Etc from "~/components/homepage/Etc.astro";
 		<div class="md:col-span-1">
 			<Etc />
 		</div>
-	</div>
+		</div>
+	</main>
 </Base>

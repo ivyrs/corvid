@@ -77,7 +77,10 @@ function formatExtension(format: FeedFormat): string {
 	return format === "json" ? "json" : format;
 }
 
-export async function blogFeedResponse(format: FeedFormat, tag?: string): Promise<Response> {
+export async function blogFeedResponse(
+	format: FeedFormat,
+	tag?: string,
+): Promise<Response> {
 	const extension = formatExtension(format);
 	const path = tag
 		? `/blog/tags/${encodeURIComponent(tag)}.${extension}`

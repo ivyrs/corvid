@@ -1,14 +1,32 @@
 ---
 import { footerReminders } from "~/lib/fun";
+import ThemeToggle from "~/components/layout/ThemeToggle.astro";
+import { author } from "~/site.config";
+import { execSync } from "node:child_process";
+
+const sourceLink = "https://codeberg.org/ivyrs/corvid";
+
+function getSha(): string {
+	return execSync("git rev-parse HEAD", {
+		encoding: "utf8",
+	}).trim();
+}
+
+const sha = getSha();
+const shortSha = sha.slice(0, 7);
+const commitLink = `${sourceLink}/commit/${sha}`;
 ---
 
 <footer
-  class="min-w-128 w-fit mt-4 pt-2 border-t-purple-7 dark:border-t-purple-2 border-t text-sm text-yin-7 dark:text-yin-3"
+	class="mt-4 w-full max-w-134 border-t border-t-purple-7 pt-2 text-sm text-yin-7 dark:border-t-purple-2 dark:text-yin-3 md:flex md:gap-6"
 >
-  <p>
-	© 2025-{new Date().getFullYear()} ivy rose forever ( <a href="https://codeberg.org/ivyrs/corvid"
-      >see the source</a
-    > )
-  </p>
-  <p>{footerReminders()}</p>
+	<div>
+	<p>(c) {author.name} 2025-2026</p>
+	<p>
+		<a href={sourceLink}>ivyrs/corvid</a>@<a href={commitLink}>{shortSha}</a>
+	</p>
+
+	</div>
+	<p class="italic">{footerReminders()}</p>
+	<p><ThemeToggle /></p>
 </footer>

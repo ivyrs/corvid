@@ -10,6 +10,9 @@ const { user = "ivyt" } = Astro.props;
 	class="text-base my-2"
 	id="now-playing"
 	data-user={user}
+	role="status"
+	aria-live="polite"
+	aria-atomic="true"
 >
 	<span id="listening-prefix" class="text-yin-7 dark:text-yin-3">
 		loading...
@@ -23,7 +26,21 @@ const { user = "ivyt" } = Astro.props;
 </div>
 
 <script>
+	function setStatus(
+		container: HTMLElement,
+		elements: HTMLElement[],
+		values: string[],
+	) {
+		const key = values.join("\0");
+		if (container.dataset.value === key) return;
+		container.dataset.value = key;
+		elements.forEach((element, index) => {
+			element.textContent = values[index];
+		});
+	}
+
 	async function fetchStatus(
+		container: HTMLElement,
 		user: string,
 		prefix: HTMLElement,
 		track: HTMLElement,
@@ -40,10 +57,7 @@ const { user = "ivyt" } = Astro.props;
 			if (nowListen) {
 				const { track_name, artist_name } = nowListen.track_metadata;
 
-				prefix.textContent = "listening to ";
-				track.textContent = track_name;
-				by.textContent = "by ";
-				artist.textContent = artist_name;
+				setStatus(container, [prefix, track, by, artist], ["listening to ", track_name, "by ", artist_name]);
 
 				return;
 			}
@@ -57,21 +71,12 @@ const { user = "ivyt" } = Astro.props;
 			if (lastListen) {
 				const { track_name, artist_name } = lastListen.track_metadata;
 
-				prefix.textContent = "last listened to ";
-				track.textContent = track_name;
-				by.textContent = "by ";
-				artist.textContent = artist_name;
+				setStatus(container, [prefix, track, by, artist], ["last listened to ", track_name, "by ", artist_name]);
 			} else {
-				prefix.textContent = "no recent listens";
-				track.textContent = "";
-				by.textContent = "";
-				artist.textContent = "";
+				setStatus(container, [prefix, track, by, artist], ["no recent listens", "", "", ""]);
 			}
 		} catch {
-			prefix.textContent = "couldn't load listening status";
-			track.textContent = "";
-			by.textContent = "";
-			artist.textContent = "";
+			setStatus(container, [prefix, track, by, artist], ["couldn't load listening status", "", "", ""]);
 		}
 	}
 
@@ -84,7 +89,7 @@ const { user = "ivyt" } = Astro.props;
 
 	if (container && prefix && track && by && artist && user) {
 		const update = () =>
-			fetchStatus(user, prefix, track, by, artist);
+			fetchStatus(container, user, prefix, track, by, artist);
 
 		update();
 		setInterval(update, 60_000);

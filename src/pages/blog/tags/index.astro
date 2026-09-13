@@ -1,5 +1,4 @@
 ---
-import { undefined } from "astro:schema";
 import Link from "~/components/ui/Link.astro";
 import Page from "~/layouts/Page.astro";
 import { getAllTags, getBlogPosts } from "~/lib/blog";
@@ -16,12 +15,14 @@ const tags = await getAllTags();
           if (i == undefined) return false;
           return true;
         })
-        .map(async (i) => {
-          return (
-            <Link href={"/blog/tags/" + i} icon="fa-solid fa-hashtag">
-              {i} ({(await getBlogPosts(i)).length})
-            </Link>
-          );
+		.map(async (i) => {
+			return (
+				<li>
+					<Link href={"/blog/tags/" + i} icon="fa-solid fa-hashtag">
+						{i} ({(await getBlogPosts(i)).length})
+					</Link>
+				</li>
+			);
         })
     }
   </ul>

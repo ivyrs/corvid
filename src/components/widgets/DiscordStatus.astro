@@ -10,12 +10,11 @@ const { userId = "295975431058751498" } = Astro.props;
 	class="not-prose inline-flex items-center gap-2 text-base"
 	id="discord-status"
 	data-user-id={userId}
+	role="status"
+	aria-live="polite"
+	aria-atomic="true"
 >
-	<span class="relative flex size-2.5">
-		<span id="discord-status-ping" class="absolute inline-flex h-full w-full rounded-full bg-yin-5 opacity-75"
-		></span>
-		<span id="discord-status-dot" class="relative inline-flex size-2.5 rounded-full bg-yin-5"></span>
-	</span>
+	<span id="discord-status-dot" class="inline-flex size-2.5 rounded-full bg-yin-5"></span>
 	<span id="discord-status-text" class="">loading...</span>
 </div>
 
@@ -35,27 +34,35 @@ const { userId = "295975431058751498" } = Astro.props;
 		5: "competing in",
 	};
 
-	function setStatusColour(status: string, dot: HTMLElement, ping: HTMLElement) {
+	function setStatusColour(status: string, dot: HTMLElement) {
 		const cls = STATUS_CLASSES[status] ?? STATUS_CLASSES.offline;
-		dot.className = `relative inline-flex size-2.5 rounded-full ${cls}`;
-		ping.className = `absolute inline-flex h-full w-full rounded-full opacity-75 ${cls} ${status === "online" ? "animate-ping" : "hidden"}`;
+		dot.className = `inline-flex size-2.5 rounded-full ${cls}`;
 	}
 
-	async function fetchStatus(userId: string, dot: HTMLElement, ping: HTMLElement, text: HTMLElement) {
+	function setStatusText(text: HTMLElement, value: string) {
+		if (text.dataset.value === value) return;
+		text.dataset.value = value;
+		text.textContent = value;
+	}
+
+	async function fetchStatus(userId: string, dot: HTMLElement, text: HTMLElement) {
 		try {
 			const res = await fetch(`https://api.lanyard.rest/v1/users/${userId}`);
 			const { data, success } = await res.json();
 			if (!success) throw new Error("lanyard lookup failed");
 
-			setStatusColour(data.discord_status, dot, ping);
+			setStatusColour(data.discord_status, dot);
 
 			const custom = data.activities?.find((a: { type: number }) => a.type === 4);
 			if (custom) {
+				const key = `${custom.emoji?.id ?? custom.emoji?.name ?? ""}:${custom.state ?? data.discord_status}`;
+				if (text.dataset.value === key) return;
+				text.dataset.value = key;
 				text.replaceChildren();
 
 				if (custom.emoji?.id) {
 					const img = document.createElement("img");
-					img.src = `https://cdn.discordapp.com/emojis/${custom.emoji.id}.${custom.emoji.animated ? "gif" : "png"}`;
+					img.src = `https://cdn.discordapp.com/emojis/${custom.emoji.id}.png`;
 					img.alt = custom.emoji.name ?? "";
 					img.className = "inline-block size-6 align-text-bottom mr-2";
 					text.appendChild(img);
@@ -66,7 +73,7 @@ const { userId = "295975431058751498" } = Astro.props;
 				if (custom.state) {
 					text.appendChild(document.createTextNode(custom.state));
 				} else if (!custom.emoji) {
-					text.textContent = data.discord_status;
+					text.appendChild(document.createTextNode(data.discord_status));
 				}
 				return;
 			}
@@ -74,24 +81,23 @@ const { userId = "295975431058751498" } = Astro.props;
 			const activity = data.activities?.find((a: { type: number }) => a.type !== 4);
 			if (activity) {
 				const verb = ACTIVITY_VERBS[activity.type as number] ?? "doing";
-				text.textContent = `${verb} ${activity.name}`;
+				setStatusText(text, `${verb} ${activity.name}`);
 				return;
 			}
 
-			text.textContent = data.discord_status;
+			setStatusText(text, data.discord_status);
 		} catch {
-			text.textContent = "couldn't load discord status";
+			setStatusText(text, "couldn't load discord status");
 		}
 	}
 
 	const container = document.getElementById("discord-status");
 	const dot = document.getElementById("discord-status-dot");
-	const ping = document.getElementById("discord-status-ping");
 	const text = document.getElementById("discord-status-text");
 	const userId = container?.dataset.userId;
 
-	if (container && dot && ping && text && userId) {
-		fetchStatus(userId, dot, ping, text);
-		setInterval(() => fetchStatus(userId, dot, ping, text), 60_000);
+	if (container && dot && text && userId) {
+		fetchStatus(userId, dot, text);
+		setInterval(() => fetchStatus(userId, dot, text), 60_000);
 	}
 </script>
