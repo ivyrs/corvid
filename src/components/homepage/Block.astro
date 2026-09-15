@@ -10,9 +10,10 @@ interface Props {
 	title: string;
 	theme?: Theme;
 	links?: BlockLink[];
+	microformat?: "h-feed";
 }
 
-const { title, theme = "yin", links } = Astro.props;
+const { title, theme = "yin", links, microformat } = Astro.props;
 const colours = themeClasses[theme];
 ---
 
@@ -21,9 +22,10 @@ const colours = themeClasses[theme];
 		"not-prose w-full",
 		colours.links,
 		colours.accent,
+		microformat,
 	]}
 >
-	<h2 class={colours.heading}>{title}</h2>
+	<h2 class:list={[colours.heading, microformat && "p-name"]}>{title}</h2>
 	<hr class:list={["mt-1 mb-2 border-dashed", colours.border]} />
 
 	<slot />

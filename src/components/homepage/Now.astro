@@ -3,21 +3,25 @@ import Block from "./Block.astro";
 import CDate from "~/components/ui/Date.astro";
 import { getNowPosts } from "~/lib/now";
 import { sectionThemes } from "~/lib/sectionThemes";
+import AuthorCard from "~/components/content/AuthorCard.astro";
 
 const posts = (await getNowPosts()).slice(0, 1);
 ---
 
-<Block title="how i'm feeling /now" theme={sectionThemes.now} links={[{href: "/now"}]}>
+<Block title="how i'm feeling /now" theme={sectionThemes.now} links={[{href: "/now"}]} microformat="h-feed">
 	<div class="space-y-4">
 		{posts.map((post) => (
-			<article>
+			<article class="h-entry">
+				<a class="u-url u-uid" href={`/now#${post.id}`} hidden>permalink</a>
+				<span class="p-name" hidden>now update for {post.id}</span>
 				<div class="mb-1 text-yin-7 dark:text-yin-3">
-					<CDate date={post.id} />
+					<CDate date={post.id} class="dt-published" />
 				</div>
 
-				<p class="line-clamp-3">
+				<p class="e-content line-clamp-3">
 					{post.body}
 				</p>
+				<AuthorCard authorProperty hidden />
 			</article>
 		))}
 	</div>

@@ -4,6 +4,7 @@ import { Content } from "c#index.mdx";
 import Prose from "~/components/ui/Prose.astro";
 
 import { sectionThemes } from "~/lib/sectionThemes";
+import AuthorCard from "~/components/content/AuthorCard.astro";
 
 const links = [
 	{ href: '/about' },
@@ -11,8 +12,13 @@ const links = [
 ];
 ---
 
-<Block title="ivyro.se:~/about.md" theme={sectionThemes.about} links={links}>
-	<Prose>
-		<Content />
-	</Prose>
-</Block>
+<AuthorCard representative>
+	<Block title="ivyro.se:~/about.md" theme={sectionThemes.about} links={links}>
+		<Prose>
+			<p class="p-note sr-only">
+				Software developer, musician, and Linux enthusiast.
+			</p>
+			<Content />
+		</Prose>
+	</Block>
+</AuthorCard>

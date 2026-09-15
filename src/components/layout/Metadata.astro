@@ -2,7 +2,7 @@
 import { site, author } from "~/site.config";
 import { titleConstructor, descriptionConstructor } from "~/lib/meta";
 import { clacksString } from "~/lib/fun";
-const { title, description, feedBase = "/blog/feed" } = Astro.props;
+const { title, desc, feedBase = "/blog/feed", canonical } = Astro.props;
 ---
 
 <head>
@@ -21,7 +21,9 @@ const { title, description, feedBase = "/blog/feed" } = Astro.props;
     crossorigin
   />
   <title>{titleConstructor(title)}</title>
-  <meta name="description" content={descriptionConstructor(description)} />
+  <meta name="description" content={descriptionConstructor(desc)} />
+
+  <link rel="canonical" href={canonical} />
 
   <link rel="alternate" type="application/rss+xml" title={`${site.title} RSS feed`} href={`${feedBase}.rss`} />
   <link rel="alternate" type="application/atom+xml" title={`${site.title} Atom feed`} href={`${feedBase}.atom`} />
@@ -34,12 +36,12 @@ const { title, description, feedBase = "/blog/feed" } = Astro.props;
   <meta property="og:title" content={titleConstructor(title)} />
   <meta
     property="og:description"
-    content={descriptionConstructor(description)}
+    content={descriptionConstructor(desc)}
   />
   
   <meta property="og:type" content="website" />
-  <meta property="og:url" content={site.url} />
-  <meta property="og:image" content="https://ivyro.se/image.jpg" />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={author.photo} />
 
   <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="96x96" href="/img/favicon-96x96-lm.png" media="(prefers-color-scheme: light)" />
@@ -52,8 +54,7 @@ const { title, description, feedBase = "/blog/feed" } = Astro.props;
   <link rel="manifest" href="/img/site.webmanifest" />
   <meta name="theme-color" content="#ffffff" />
 
-  <link rel="me" href="https://social.lol/@ivy" />
-  <link rel="me" href="https://github.com/ivyturner" />
+  {author.profiles.map((profile) => <link rel="me" href={profile} />)}
 
   <meta http-equiv="X-Clacks-Overhead" content={`GNU ${clacksString()}`} />
   <script src="https://neatstats.net/view.js"></script>

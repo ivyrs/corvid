@@ -3,48 +3,51 @@ import Block from "./Block.astro";
 import Date from "../ui/Date.astro";
 import { getBlogPosts } from "../../lib/blog";
 import { sectionThemes } from "~/lib/sectionThemes";
+import AuthorCard from "~/components/content/AuthorCard.astro";
 
 const posts = await getBlogPosts();
 const latest = posts.slice(0, 2);
 const older = posts.slice(2, 5);
 ---
 
-<Block title="/blog" theme={sectionThemes.blog} links={[{href: "/blog"}]}>
+<Block title="/blog" theme={sectionThemes.blog} links={[{href: "/blog"}]} microformat="h-feed">
 	<div class="grid gap-6">
 		<div class="grid gap-4 sm:grid-cols-2">
 			{latest.map((post) => (
-				<article>
-					<a href={`/blog/${post.id}`}>
+				<article class="h-entry">
+					<a class="p-name u-url u-uid" href={`/blog/${post.id}`}>
 						{post.data.title}
 					</a>
 
 					<span class="ml-2 text-yin-7 dark:text-yin-3">
-						<Date date={post.data.date} />
+						<Date date={post.data.date} class="dt-published" />
 					</span>
 
 					{post.data.desc && (
-						<p class="mt-1">
+						<p class="p-summary mt-1">
 							{post.data.desc}
 						</p>
 					)}
+					<AuthorCard authorProperty hidden />
 				</article>
 			))}
 		</div>
 
 <div class="grid gap-x-6 gap-y-4 sm:grid-cols-2 xl:grid-cols-3">
 	{older.map((post) => (
-		<div>
+		<article class="h-entry">
 			<a
 				href={`/blog/${post.id}`}
-				class="block"
+				class="p-name u-url u-uid block"
 			>
 				{post.data.title}
 			</a>
 
 			<span class="text-yin-7 dark:text-yin-3">
-				<Date date={post.data.date} />
+				<Date date={post.data.date} class="dt-published" />
 			</span>
-		</div>
+			<AuthorCard authorProperty hidden />
+		</article>
 	))}
 </div>
 		</div>

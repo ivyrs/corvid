@@ -3,6 +3,8 @@ import Breadcrumbs from "~/components/layout/Breadcrumbs.astro";
 import Base from "./Base.astro";
 import PageHead from "~/components/layout/PageHead.astro";
 import { themeClasses, themeForPath, type Theme } from "~/lib/sectionThemes";
+import AuthorCard from "~/components/content/AuthorCard.astro";
+import { site } from "~/site.config";
 
 const {
     showPageHeader = true,
@@ -13,9 +15,11 @@ const {
     date,
     icon,
     path,
+	microformat,
 } = Astro.props;
 const theme = (Astro.props.theme as Theme | undefined) ?? themeForPath(Astro.url.pathname);
 const colours = themeClasses[theme];
+const permalink = new URL(Astro.url.pathname, site.url).href;
 ---
 
 <Base title={title} desc={desc} feedBase={feedBase} showHeader={showHeader}>
@@ -27,6 +31,8 @@ const colours = themeClasses[theme];
             colours.border,
             colours.links,
 			colours.accent,
+			microformat === "entry" && "h-entry",
+			microformat === "feed" && "h-feed",
         ]}
     >
         {
@@ -38,9 +44,16 @@ const colours = themeClasses[theme];
                     icon={icon}
                     path={path}
                     headingClass={colours.heading}
+					microformat={microformat}
                 />
             )
         }
+		{microformat === "entry" && (
+			<>
+				<a class="u-url u-uid" href={permalink} hidden>permalink</a>
+				<AuthorCard authorProperty hidden />
+			</>
+		)}
         <slot />
     </main>
 </Base>

@@ -2,30 +2,40 @@
 import { footerReminders } from "~/lib/fun";
 import ThemeToggle from "~/components/layout/ThemeToggle.astro";
 import { author } from "~/site.config";
-import { execSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 
 const sourceLink = "https://codeberg.org/ivyrs/corvid";
 
 function getSha(): string {
-	return execSync("git rev-parse HEAD", {
-		encoding: "utf8",
-	}).trim();
+	const injectedSha = process.env.GIT_COMMIT_SHA?.trim();
+	if (injectedSha) return injectedSha;
+
+	try {
+		return (
+			execFileSync("git", ["rev-parse", "HEAD"], {
+				encoding: "utf8",
+				stdio: ["ignore", "pipe", "ignore"],
+			}).trim() || "unknown"
+		);
+	} catch {
+		return "unknown";
+	}
 }
 
 const sha = getSha();
 const shortSha = sha.slice(0, 7);
-const commitLink = `${sourceLink}/commit/${sha}`;
+const commitLink = sha === "unknown" ? sourceLink : `${sourceLink}/commit/${sha}`;
 ---
 
 <footer
 	class="mt-4 w-full max-w-134 border-t border-t-purple-7 pt-2 text-sm text-yin-7 dark:border-t-purple-2 dark:text-yin-3 md:flex md:gap-6"
 >
 	<div>
-	<p>(c) {author.name} 2025-2026</p>
-	<p>
-		<a href={sourceLink}>ivyrs/corvid</a>@<a href={commitLink}>{shortSha}</a>
-	</p>
-
+		<p>(c) <a href={author.url} rel="author">{author.name}</a> 2025-2026</p>
+		<p>
+			<a href={sourceLink}>ivyrs/corvid</a>@<a href={commitLink}>{shortSha}</a>
+		</p>
+		<a href="/colophon">/colophon</a>
 	</div>
 	<p class="italic">{footerReminders()}</p>
 	<p><ThemeToggle /></p>
