@@ -7,7 +7,7 @@ const { tags } = Astro.props;
     tags.map((i: string[]) => {
       return (
         <span class="text-[var(--section-accent)]">
-          <a href={"/blog/tags/" + i}>#{i}</a>
+          <a href={"/blog/tags/" + i}>#<span class="p-category">{i}</span></a>
         </span>
       );
     })

@@ -4,6 +4,7 @@ import { getCollection, render } from "astro:content";
 import Prose from "~/components/ui/Prose.astro";
 import Quote from "~/components/ui/Quote.astro";
 import RelatedPages from "~/components/content/RelatedPages.astro";
+import AuthorCard from "~/components/content/AuthorCard.astro";
 
 export async function getStaticPaths() {
     const posts = await getCollection("pages");
@@ -25,8 +26,16 @@ let title = data.title || post.id.split("/").pop();
     date={data.date}
     icon={data.icon}
 >
-    <Prose>
-        <Content components={{ blockquote: Quote }} />
-    </Prose>
+    {post.id === "about" ? (
+        <AuthorCard>
+            <Prose>
+                <Content components={{ blockquote: Quote }} />
+            </Prose>
+        </AuthorCard>
+    ) : (
+        <Prose>
+            <Content components={{ blockquote: Quote }} />
+        </Prose>
+    )}
     {data.related && <RelatedPages ids={data.related} />}
 </Layout>

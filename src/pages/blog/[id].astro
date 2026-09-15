@@ -31,7 +31,9 @@ const hasSideNotes = post.body?.includes("<SideNote") ?? false;
 	icon={d.icon}
 	publish={d.publish}
 	theme={sectionThemes.blog}
+	microformat="entry"
 >
+	<div class="e-content">
 	{
 		d.cw && (
 			<p class="my-2 text-yin-7 dark:text-yin-3 flex gap-2">
@@ -50,6 +52,7 @@ const hasSideNotes = post.body?.includes("<SideNote") ?? false;
 
 		{headings.length > 1 && <TOC headings={headings} theme={sectionThemes.blog} />}
 	</section>
+	</div>
 
 	{d.tags && <BlogTags tags={d.tags} />}
 </Page>

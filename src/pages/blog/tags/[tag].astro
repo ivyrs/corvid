@@ -20,6 +20,7 @@ const { tag } = Astro.props;
 	icon="fa-solid fa-tag"
 	theme={sectionThemes.blog}
 	feedBase={`/blog/tags/${encodeURIComponent(tag)}`}
+	microformat="feed"
 >
 	<PostList tag={tag} theme={sectionThemes.blog} />
 </Page>

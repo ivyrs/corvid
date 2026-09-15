@@ -3,6 +3,7 @@ import Item from "~/components/ui/Box.astro";
 import BlogTags from "./BlogTags.astro";
 import Date from "~/components/ui/Date.astro";
 import { themeClasses, type Theme } from "~/lib/sectionThemes";
+import AuthorCard from "./AuthorCard.astro";
 
 interface Props {
 	i: any;
@@ -13,30 +14,34 @@ const { i, theme } = Astro.props;
 const data = i.data;
 ---
 
-<li>
+<li class="h-entry">
 <Item theme="yin">
 	<a
 		href={`/blog/${i.id}`}
-		class:list={theme
-			? [
-				"underline decoration-dashed underline-offset-4",
-				themeClasses[theme].heading,
-			]
-			: "link"}
+		class:list={[
+			"p-name u-url u-uid",
+			theme
+				? [
+					"underline decoration-dashed underline-offset-4",
+					themeClasses[theme].heading,
+				]
+				: "link",
+		]}
 	>
 		{data.title}
 	</a>
 
 	<div class="text-yin-7 dark:text-yin-3">
-		<Date date={data.date} />
+		<Date date={data.date} class="dt-published" />
 	</div>
 
 	{data.desc && (
-		<p class="text-base">
+		<p class="p-summary text-base">
 			{data.desc}
 		</p>
 	)}
 
 	{data.tags && <BlogTags tags={data.tags} />}
+	<AuthorCard authorProperty hidden />
 </Item>
 </li>

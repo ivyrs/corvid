@@ -2,9 +2,10 @@
 interface Props {
 	title?: string;
 	path?: string;
+	currentClass?: string;
 }
 
-const { title, path } = Astro.props;
+const { title, path, currentClass } = Astro.props;
 const pathname = path ?? Astro.url.pathname;
 const paths = pathname.split("/").filter(Boolean);
 
@@ -38,7 +39,7 @@ const breadcrumbs = [
 					</>
 				) : (
 					<h1 class="text-lg font-bold">
-						<span aria-current="page" class="text-yin dark:text-yang">
+						<span aria-current="page" class:list={["text-yin dark:text-yang", currentClass]}>
 							{crumb.label}
 						</span>
 					</h1>

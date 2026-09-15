@@ -5,6 +5,7 @@ import { render } from "astro:content";
 import CDate from "~/components/ui/Date.astro";
 import { getNowPosts } from "~/lib/now";
 import { sectionThemes, themeClasses } from "~/lib/sectionThemes";
+import AuthorCard from "~/components/content/AuthorCard.astro";
 
 const posts = await getNowPosts();
 const theme = sectionThemes.now;
@@ -24,19 +25,22 @@ const [latest, ...older] = await Promise.all(
 	icon="fa-solid fa-calendar"
 	theme={theme}
 	feedBase="/now/feed"
+	microformat="feed"
 >
 	{latest && (
-		<article id={latest.post.id} class="mb-8">
+		<article id={latest.post.id} class="h-entry mb-4">
+			<a class="u-url u-uid" href={`/now#${latest.post.id}`} hidden>permalink</a>
 			<h2 class:list={["mb-1", colours.heading]}>
-				right now
+				<span class="p-name">right now</span>
 				<span class="ml-2 font-normal text-yin-7 dark:text-yin-3">
-					<CDate date={latest.post.id} />
+					<CDate date={latest.post.id} class="dt-published" />
 				</span>
 			</h2>
 
-			<Prose>
+			<Prose class="e-content">
 				<latest.Content />
 			</Prose>
+			<AuthorCard authorProperty hidden />
 		</article>
 	)}
 
@@ -48,14 +52,16 @@ const [latest, ...older] = await Promise.all(
 
 			<div class="space-y-6">
 				{older.map(({ post, Content }) => (
-					<article id={post.id}>
+					<article id={post.id} class="h-entry">
+						<a class="u-url u-uid" href={`/now#${post.id}`} hidden>permalink</a>
 						<h3 class="mb-1 text-yin-7 dark:text-yin-3">
-							<CDate date={post.id} />
+							<CDate date={post.id} class="p-name dt-published" />
 						</h3>
 
-						<Prose>
+						<Prose class="e-content">
 							<Content />
 						</Prose>
+						<AuthorCard authorProperty hidden />
 					</article>
 				))}
 			</div>
