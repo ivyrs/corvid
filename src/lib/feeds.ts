@@ -68,7 +68,7 @@ export async function createNowFeed(): Promise<Feed> {
 			title: post.id,
 			summary: post.body,
 			content: { type: "html", value: renderContent(post.body ?? "") },
-			datePublished: post.id,
+			datePublished: post.data.date,
 		})),
 	};
 }

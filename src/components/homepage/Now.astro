@@ -15,7 +15,7 @@ const posts = (await getNowPosts()).slice(0, 1);
 				<a class="u-url u-uid" href={`/now#${post.id}`} hidden>permalink</a>
 				<span class="p-name" hidden>now update for {post.id}</span>
 				<div class="mb-1 text-yin-7 dark:text-yin-3">
-					<CDate date={post.id} class="dt-published" />
+					<CDate date={post.data.date} class="dt-published" />
 				</div>
 
 				<p class="e-content line-clamp-3">
