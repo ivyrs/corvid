@@ -1,5 +1,5 @@
 ---
-import Icon from "~/components/ui/Icon.astro";
+// import Icon from "~/components/ui/Icon.astro";
 import DateWithIcon from "~/components/ui/DateWithIcon.astro";
 import Breadcrumbs from "~/components/layout/Breadcrumbs.astro";
 
@@ -27,10 +27,17 @@ const { title, desc, date, path, headingClass, microformat } = Astro.props;
 		/>
 	</div>
 	<div class="text-yin-7 dark:text-yin-3">
-		{desc && <p class:list={[microformat === "entry" && "p-summary"]}>{desc}</p>}
+		{desc && (
+			<p class:list={[microformat === "entry" && "p-summary"]}>{desc}</p>
+		)}
 		{date && (
 			<div class="mt-1 whitespace-nowrap">
-				<DateWithIcon date={date} dateClass={microformat === "entry" ? "dt-published" : undefined} />
+				<DateWithIcon
+					date={date}
+					dateClass={
+						microformat === "entry" ? "dt-published" : undefined
+					}
+				/>
 			</div>
 		)}
 	</div>

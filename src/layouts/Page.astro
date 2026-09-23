@@ -1,59 +1,80 @@
 ---
-import Breadcrumbs from "~/components/layout/Breadcrumbs.astro";
 import Base from "./Base.astro";
 import PageHead from "~/components/layout/PageHead.astro";
 import { themeClasses, themeForPath, type Theme } from "~/lib/sectionThemes";
 import AuthorCard from "~/components/content/AuthorCard.astro";
 import { site } from "~/site.config";
 
+interface Props {
+	showPageHeader?: boolean;
+	showHeader?: boolean;
+	showFooter?: boolean;
+	title?: string;
+	desc?: string;
+	feedBase?: string;
+	date?: Date;
+	icon?: string;
+	path?: string;
+	microformat?: "entry" | "feed";
+	theme?: Theme;
+}
+
 const {
-    showPageHeader = true,
-    showHeader,
-    title,
-    desc,
-    feedBase,
-    date,
-    icon,
-    path,
+	showPageHeader = true,
+	showHeader,
+	showFooter,
+	title,
+	desc,
+	feedBase,
+	date,
+	icon,
+	path,
 	microformat,
+	theme,
 } = Astro.props;
-const theme = (Astro.props.theme as Theme | undefined) ?? themeForPath(Astro.url.pathname);
-const colours = themeClasses[theme];
+
+const colours = themeClasses[theme ?? themeForPath(Astro.url.pathname)];
 const permalink = new URL(Astro.url.pathname, site.url).href;
 ---
 
-<Base title={title} desc={desc} feedBase={feedBase} showHeader={showHeader}>
-    <main
+<Base
+	title={title}
+	desc={desc}
+	feedBase={feedBase}
+	showHeader={showHeader}
+	showFooter={showFooter}
+>
+	<main
 		id="content"
 		tabindex="-1"
-        class:list={[
-            "ml-2 pl-4 py-2 border-l-1 border-dashed",
-            colours.border,
-            colours.links,
+		class:list={[
+			"ml-2 pl-4 py-2 border-l-1 border-dashed",
+			colours.border,
+			colours.links,
 			colours.accent,
 			microformat === "entry" && "h-entry",
 			microformat === "feed" && "h-feed",
-        ]}
-    >
-        {
-            showPageHeader && (
-                <PageHead
-                    title={title}
-                    desc={desc}
-                    date={date}
-                    icon={icon}
-                    path={path}
-                    headingClass={colours.heading}
-					microformat={microformat}
-                />
-            )
-        }
+		]}
+	>
+		{showPageHeader && (
+			<PageHead
+				title={title}
+				desc={desc}
+				date={date}
+				icon={icon}
+				path={path}
+				headingClass={colours.heading}
+				microformat={microformat}
+			/>
+		)}
 		{microformat === "entry" && (
 			<>
-				<a class="u-url u-uid" href={permalink} hidden>permalink</a>
+				<a class="u-url u-uid" href={permalink} hidden>
+					permalink
+				</a>
 				<AuthorCard authorProperty hidden />
 			</>
 		)}
-        <slot />
-    </main>
+		<slot />
+	</main>
 </Base>

@@ -1,15 +1,18 @@
 ---
+interface Props {
+	tags: string[];
+}
 const { tags } = Astro.props;
 ---
 
 <div class="flex gap-2 mt-2 text-sm">
-  {
-    tags.map((i: string[]) => {
-      return (
-        <span class="text-[var(--section-accent)]">
-          <a href={"/blog/tags/" + i}>#<span class="p-category">{i}</span></a>
-        </span>
-      );
-    })
-  }
+	{tags.map((i) => {
+		return (
+			<span class="text-[var(--section-accent)]">
+				<a href={"/blog/tags/" + i}>
+					#<span class="p-category">{i}</span>
+				</a>
+			</span>
+		);
+	})}
 </div>

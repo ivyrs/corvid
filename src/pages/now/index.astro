@@ -29,7 +29,9 @@ const [latest, ...older] = await Promise.all(
 >
 	{latest && (
 		<article id={latest.post.id} class="h-entry mb-4">
-			<a class="u-url u-uid" href={`/now#${latest.post.id}`} hidden>permalink</a>
+			<a class="u-url u-uid" href={`/now#${latest.post.id}`} hidden>
+				permalink
+			</a>
 			<h2 class:list={["mb-1", colours.heading]}>
 				<span class="p-name">right now</span>
 				<span class="ml-2 font-normal text-yin-7 dark:text-yin-3">
@@ -46,16 +48,19 @@ const [latest, ...older] = await Promise.all(
 
 	{older.length > 0 && (
 		<section>
-			<h2 class="mb-4 text-yin-7 dark:text-yin-3">
-				previously
-			</h2>
+			<h2 class="mb-4 text-yin-7 dark:text-yin-3">previously</h2>
 
 			<div class="space-y-6">
 				{older.map(({ post, Content }) => (
 					<article id={post.id} class="h-entry">
-						<a class="u-url u-uid" href={`/now#${post.id}`} hidden>permalink</a>
+						<a class="u-url u-uid" href={`/now#${post.id}`} hidden>
+							permalink
+						</a>
 						<h3 class="mb-1 text-yin-7 dark:text-yin-3">
-							<CDate date={post.data.date} class="p-name dt-published" />
+							<CDate
+								date={post.data.date}
+								class="p-name dt-published"
+							/>
 						</h3>
 
 						<Prose class="e-content">

@@ -10,6 +10,11 @@ const author = match?.[1];
 <blockquote>
 	<Box xstyle="italic">
 		<Fragment set:html={body} />
-		{author && <footer class="not-italic text-sm text-yin-7 dark:text-yin-3 mt-1" set:html={`— ${author}`} />}
+		{author && (
+			<footer
+				class="not-italic text-sm text-yin-7 dark:text-yin-3 mt-1"
+				set:html={`— ${author}`}
+			/>
+		)}
 	</Box>
 </blockquote>

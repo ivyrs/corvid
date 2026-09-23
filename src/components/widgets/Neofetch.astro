@@ -26,7 +26,9 @@ function expandCursorColumns(input: string): string {
 					const seq = escMatch[0];
 					const colMatch = seq.match(/^\x1b\[(\d*)G$/);
 					if (colMatch) {
-						const targetCol = colMatch[1] ? parseInt(colMatch[1], 10) : 1;
+						const targetCol = colMatch[1]
+							? parseInt(colMatch[1], 10)
+							: 1;
 						const pad = targetCol - 1 - visibleLen;
 						if (pad > 0) {
 							result += " ".repeat(pad);
@@ -56,5 +58,5 @@ const html = convert.toHtml(expandCursorColumns(raw.replace(/\s+$/, "")));
 	<pre
 		class="neofetch overflow-x-auto rounded-md p-4 text-sm leading-tight my-2 bg-yin text-yang"
 		set:html={html}
-	/>
+	></pre>
 </details>

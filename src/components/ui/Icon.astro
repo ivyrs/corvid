@@ -1,5 +1,6 @@
 ---
 import { Icon as AstroIcon } from "astro-icon/components";
+import { type HTMLAttributes } from "astro/types";
 
 const FA_FREE_STYLES = new Set(["solid", "regular", "brands"]);
 
@@ -16,20 +17,25 @@ function iconName(icon: string): string {
 	const isForcedPro = rawStyle.startsWith("pro-");
 	const style = isForcedPro ? rawStyle.slice(4) : rawStyle;
 
-	if (!isForcedPro && FA_FREE_STYLES.has(style)) return `fa7-${style}:${slug}`;
+	if (!isForcedPro && FA_FREE_STYLES.has(style))
+		return `fa7-${style}:${slug}`;
 
 	// Pro icon/style — served from src/icons/fa-pro/<style>/<slug>.svg
 	return `fa-pro/${style}/${slug}`;
+}
+
+interface Props extends Omit<HTMLAttributes<"i">, "title"> {
+	name: string;
+	class?: string;
+	title?: string;
 }
 
 const { name, class: className, ...rest } = Astro.props;
 const isOmg = name.startsWith("omg-");
 ---
 
-{
-	isOmg ? (
-		<i class:list={["omg-icon", name, className]} {...rest} />
-	) : (
-		<AstroIcon name={iconName(name)} class={className} {...rest} />
-	)
-}
+{isOmg ? (
+	<i class:list={["omg-icon", name, className]} {...rest} />
+) : (
+	<AstroIcon name={iconName(name)} class={className} {...rest} />
+)}

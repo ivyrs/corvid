@@ -18,9 +18,7 @@ const rows: [string, string][] = [
 const nameLine = `${pkg.name}@${pkg.version}`;
 ---
 
-<div
-	class="sitefetch flex gap-6 items-start rounded-md bg-yin text-yang p-4 my-2 font-mono text-sm w-fit"
->
+<div class="sitefetch flex gap-6 items-start rounded-md bg-yin text-yang p-4 my-2 font-mono text-sm w-fit">
 	<svg
 		class="shrink-0 w-28 h-28 mt-6 text-yang"
 		aria-hidden="true"
@@ -58,15 +56,13 @@ const nameLine = `${pkg.name}@${pkg.version}`;
 	<div class="flex flex-col gap-0.5 leading-tight">
 		<span class="text-purple-2 font-bold">{nameLine}</span>
 		<span class="text-purple-2">{"-".repeat(nameLine.length)}</span>
-		{
-			rows.map(([label, value]) => (
-				<span>
-					<span class="text-purple-2 font-bold">{label}</span>
-					<span class="text-purple-2">: </span>
-					{value}
-				</span>
-			))
-		}
+		{rows.map(([label, value]) => (
+			<span>
+				<span class="text-purple-2 font-bold">{label}</span>
+				<span class="text-purple-2">: </span>
+				{value}
+			</span>
+		))}
 		<span class="flex mt-1">
 			<span class="bg-red-5 w-4 h-4" />
 			<span class="bg-purple-5 w-4 h-4" />

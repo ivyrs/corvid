@@ -4,9 +4,10 @@ import BlogTags from "./BlogTags.astro";
 import Date from "~/components/ui/Date.astro";
 import { themeClasses, type Theme } from "~/lib/sectionThemes";
 import AuthorCard from "./AuthorCard.astro";
+import { type CollectionEntry } from "astro:content";
 
 interface Props {
-	i: any;
+	i: CollectionEntry<"blog">;
 	theme?: Theme;
 }
 
@@ -15,33 +16,29 @@ const data = i.data;
 ---
 
 <li class="h-entry">
-<Item theme="yin">
-	<a
-		href={`/blog/${i.id}`}
-		class:list={[
-			"p-name u-url u-uid",
-			theme
-				? [
-					"underline decoration-dashed underline-offset-4",
-					themeClasses[theme].heading,
-				]
-				: "link",
-		]}
-	>
-		{data.title}
-	</a>
+	<Item theme="yin">
+		<a
+			href={`/blog/${i.id}`}
+			class:list={[
+				"p-name u-url u-uid",
+				theme
+					? [
+							"underline decoration-dashed underline-offset-4",
+							themeClasses[theme].heading,
+						]
+					: "link",
+			]}
+		>
+			{data.title}
+		</a>
 
-	<div class="text-yin-7 dark:text-yin-3">
-		<Date date={data.date} class="dt-published" />
-	</div>
+		<div class="text-yin-7 dark:text-yin-3">
+			<Date date={data.date} class="dt-published" />
+		</div>
 
-	{data.desc && (
-		<p class="p-summary text-base">
-			{data.desc}
-		</p>
-	)}
+		{data.desc && <p class="p-summary text-base">{data.desc}</p>}
 
-	{data.tags && <BlogTags tags={data.tags} />}
-	<AuthorCard authorProperty hidden />
-</Item>
+		{data.tags && <BlogTags tags={data.tags} />}
+		<AuthorCard authorProperty hidden />
+	</Item>
 </li>

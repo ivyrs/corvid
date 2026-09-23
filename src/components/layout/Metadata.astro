@@ -1,4 +1,10 @@
 ---
+interface Props {
+	title?: string;
+	desc?: string;
+	feedBase?: string;
+	canonical: string;
+}
 import { site, author } from "~/site.config";
 import { titleConstructor, descriptionConstructor } from "~/lib/meta";
 import { clacksString } from "~/lib/fun";
@@ -6,56 +12,108 @@ const { title, desc, feedBase = "/blog/feed", canonical } = Astro.props;
 ---
 
 <head>
-  <script is:inline>
-    const stored = localStorage.getItem("theme");
-    const dark = stored ? stored === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-    document.documentElement.classList.toggle("dark", dark);
-  </script>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link
-    rel="preload"
-    href="/fonts/aporetic/aporetic-sans-normalregularupright.woff2"
-    as="font"
-    type="font/woff2"
-    crossorigin
-  />
-  <title>{titleConstructor(title)}</title>
-  <meta name="description" content={descriptionConstructor(desc)} />
+	<script is:inline>
+		const stored = localStorage.getItem("theme");
+		const dark = stored
+			? stored === "dark"
+			: matchMedia("(prefers-color-scheme: dark)").matches;
+		document.documentElement.classList.toggle("dark", dark);
+	</script>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<link
+		rel="preload"
+		href="/fonts/aporetic/aporetic-sans-normalregularupright.woff2"
+		as="font"
+		type="font/woff2"
+		crossorigin
+	/>
+	<title>{titleConstructor(title)}</title>
+	<meta name="description" content={descriptionConstructor(desc)} />
 
-  <link rel="canonical" href={canonical} />
+	<link rel="canonical" href={canonical} />
 
-  <link rel="alternate" type="application/rss+xml" title={`${site.title} RSS feed`} href={`${feedBase}.rss`} />
-  <link rel="alternate" type="application/atom+xml" title={`${site.title} Atom feed`} href={`${feedBase}.atom`} />
-  <link rel="alternate" type="application/feed+json" title={`${site.title} JSON feed`} href={`${feedBase}.json`} />
+	<link
+		rel="alternate"
+		type="application/rss+xml"
+		title={`${site.title} RSS feed`}
+		href={`${feedBase}.rss`}
+	/>
+	<link
+		rel="alternate"
+		type="application/atom+xml"
+		title={`${site.title} Atom feed`}
+		href={`${feedBase}.atom`}
+	/>
+	<link
+		rel="alternate"
+		type="application/feed+json"
+		title={`${site.title} JSON feed`}
+		href={`${feedBase}.json`}
+	/>
 
-  <meta name="author" content={author.name} />
-  <meta name="fediverse:creator" content={author.social.fedi} />
+	<meta name="author" content={author.name} />
+	<meta name="fediverse:creator" content={author.social.fedi} />
 
-  {/* og */}
-  <meta property="og:title" content={titleConstructor(title)} />
-  <meta
-    property="og:description"
-    content={descriptionConstructor(desc)}
-  />
-  
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content={canonical} />
-  <meta property="og:image" content={author.photo} />
+	{/* og */}
+	<meta property="og:title" content={titleConstructor(title)} />
+	<meta property="og:description" content={descriptionConstructor(desc)} />
 
-  <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png" />
-  <link rel="icon" type="image/png" sizes="96x96" href="/img/favicon-96x96-lm.png" media="(prefers-color-scheme: light)" />
-  <link rel="icon" type="image/png" sizes="96x96" href="/img/favicon-96x96-dm.png" media="(prefers-color-scheme: dark)" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/img/web-app-manifest-192x192.png" />
-  <link rel="icon" type="image/png" sizes="512x512" href="/img/web-app-manifest-512x512.png" />
-  <link rel="icon" type="image/svg+xml" href="/img/favicon-lm.svg" media="(prefers-color-scheme: light)" />
-  <link rel="icon" type="image/svg+xml" href="/img/favicon-dm.svg" media="(prefers-color-scheme: dark)" />
-  <link rel="icon" type="image/x-icon" href="/img/favicon.ico" />
-  <link rel="manifest" href="/img/site.webmanifest" />
-  <meta name="theme-color" content="#ffffff" />
+	<meta property="og:type" content="website" />
+	<meta property="og:url" content={canonical} />
+	<meta property="og:image" content={author.photo} />
 
-  {author.profiles.map((profile) => <link rel="me" href={profile} />)}
+	<link
+		rel="apple-touch-icon"
+		sizes="180x180"
+		href="/img/apple-touch-icon.png"
+	/>
+	<link
+		rel="icon"
+		type="image/png"
+		sizes="96x96"
+		href="/img/favicon-96x96-lm.png"
+		media="(prefers-color-scheme: light)"
+	/>
+	<link
+		rel="icon"
+		type="image/png"
+		sizes="96x96"
+		href="/img/favicon-96x96-dm.png"
+		media="(prefers-color-scheme: dark)"
+	/>
+	<link
+		rel="icon"
+		type="image/png"
+		sizes="192x192"
+		href="/img/web-app-manifest-192x192.png"
+	/>
+	<link
+		rel="icon"
+		type="image/png"
+		sizes="512x512"
+		href="/img/web-app-manifest-512x512.png"
+	/>
+	<link
+		rel="icon"
+		type="image/svg+xml"
+		href="/img/favicon-lm.svg"
+		media="(prefers-color-scheme: light)"
+	/>
+	<link
+		rel="icon"
+		type="image/svg+xml"
+		href="/img/favicon-dm.svg"
+		media="(prefers-color-scheme: dark)"
+	/>
+	<link rel="icon" type="image/x-icon" href="/img/favicon.ico" />
+	<link rel="manifest" href="/img/site.webmanifest" />
+	<meta name="theme-color" content="#ffffff" />
 
-  <meta http-equiv="X-Clacks-Overhead" content={`GNU ${clacksString()}`} />
-  <script src="https://neatstats.net/view.js"></script>
+	{author.profiles.map((profile) => (
+		<link rel="me" href={profile} />
+	))}
+
+	<meta http-equiv="X-Clacks-Overhead" content={`GNU ${clacksString()}`} />
+	<script src="https://neatstats.net/view.js"></script>
 </head>

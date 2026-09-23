@@ -1,6 +1,8 @@
-import { getCollection } from "astro:content";
+import { getCollection, type CollectionEntry } from "astro:content";
 
-export async function getBlogPosts(tag?: string) {
+export async function getBlogPosts(
+	tag?: string,
+): Promise<CollectionEntry<"blog">[]> {
 	const posts = await getCollection("blog", ({ data }) => {
 		const isPublished = import.meta.env.PROD
 			? data.publish !== false
@@ -14,12 +16,14 @@ export async function getBlogPosts(tag?: string) {
 	);
 }
 
-export async function getLatestPost(tag?: string) {
+export async function getLatestPost(
+	tag?: string,
+): Promise<CollectionEntry<"blog">> {
 	const posts = await getBlogPosts(tag);
 	return posts[0] ?? null;
 }
 
-export async function getAllTags() {
+export async function getAllTags(): Promise<string[]> {
 	const posts = await getBlogPosts();
-	return [...new Set(posts.map((post: any) => post.data.tags).flat())];
+	return [...new Set(posts.map((post) => post.data.tags ?? []).flat())];
 }

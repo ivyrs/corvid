@@ -8,22 +8,23 @@ const tags = await getAllTags();
 ---
 
 <Page title="tags" icon="fa-solid fa-tag" theme={sectionThemes.blog}>
-  <ul class="ml-4">
-    {
-      tags
-        .filter((i) => {
-          if (i == undefined) return false;
-          return true;
-        })
-		.map(async (i) => {
-			return (
-				<li>
-					<Link href={"/blog/tags/" + i} icon="fa-solid fa-hashtag">
-						{i} ({(await getBlogPosts(i)).length})
-					</Link>
-				</li>
-			);
-        })
-    }
-  </ul>
+	<ul class="ml-4">
+		{tags
+			.filter((i) => {
+				if (i == undefined) return false;
+				return true;
+			})
+			.map(async (i) => {
+				return (
+					<li>
+						<Link
+							href={"/blog/tags/" + i}
+							icon="fa-solid fa-hashtag"
+						>
+							{i} ({(await getBlogPosts(i)).length})
+						</Link>
+					</li>
+				);
+			})}
+	</ul>
 </Page>

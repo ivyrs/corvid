@@ -1,17 +1,20 @@
 ---
 import Layout from "~/layouts/Page.astro";
 import { getCollection, render } from "astro:content";
+import { type InferGetStaticPropsType } from "astro";
 import Prose from "~/components/ui/Prose.astro";
 import Quote from "~/components/ui/Quote.astro";
 import RelatedPages from "~/components/content/RelatedPages.astro";
 import AuthorCard from "~/components/content/AuthorCard.astro";
 
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
 export async function getStaticPaths() {
-    const posts = await getCollection("pages");
-    return posts.map((post) => ({
-        params: { page: post.id },
-        props: { post },
-    }));
+	const posts = await getCollection("pages");
+	return posts.map((post) => ({
+		params: { page: post.id },
+		props: { post },
+	}));
 }
 const { post } = Astro.props;
 const { Content } = await render(post);
@@ -21,21 +24,22 @@ let title = data.title || post.id.split("/").pop();
 ---
 
 <Layout
-    title={title}
-    desc={data.desc}
-    date={data.date}
-    icon={data.icon}
+	title={title}
+	desc={data.desc}
+	date={data.date}
+	icon={data.icon}
+	theme={data.theme}
 >
-    {post.id === "about" ? (
-        <AuthorCard>
-            <Prose>
-                <Content components={{ blockquote: Quote }} />
-            </Prose>
-        </AuthorCard>
-    ) : (
-        <Prose>
-            <Content components={{ blockquote: Quote }} />
-        </Prose>
-    )}
-    {data.related && <RelatedPages ids={data.related} />}
+	{post.id === "about" ? (
+		<AuthorCard>
+			<Prose>
+				<Content components={{ blockquote: Quote }} />
+			</Prose>
+		</AuthorCard>
+	) : (
+		<Prose>
+			<Content components={{ blockquote: Quote }} />
+		</Prose>
+	)}
+	{data.related && <RelatedPages ids={data.related} />}
 </Layout>

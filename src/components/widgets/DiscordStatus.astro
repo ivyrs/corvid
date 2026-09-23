@@ -14,8 +14,13 @@ const { userId = "295975431058751498" } = Astro.props;
 	aria-live="polite"
 	aria-atomic="true"
 >
-	<span id="discord-status-dot" class="inline-flex size-2.5 rounded-full bg-yin-5"></span>
-	<span id="discord-status-text" class="">loading...</span>
+	<span
+		id="discord-status-dot"
+		class="inline-flex size-2.5 rounded-full bg-yin-5"
+	></span>
+	<span id="discord-status-text" class="">
+		loading...
+	</span>
 </div>
 
 <script>
@@ -45,15 +50,23 @@ const { userId = "295975431058751498" } = Astro.props;
 		text.textContent = value;
 	}
 
-	async function fetchStatus(userId: string, dot: HTMLElement, text: HTMLElement) {
+	async function fetchStatus(
+		userId: string,
+		dot: HTMLElement,
+		text: HTMLElement,
+	) {
 		try {
-			const res = await fetch(`https://api.lanyard.rest/v1/users/${userId}`);
+			const res = await fetch(
+				`https://api.lanyard.rest/v1/users/${userId}`,
+			);
 			const { data, success } = await res.json();
 			if (!success) throw new Error("lanyard lookup failed");
 
 			setStatusColour(data.discord_status, dot);
 
-			const custom = data.activities?.find((a: { type: number }) => a.type === 4);
+			const custom = data.activities?.find(
+				(a: { type: number }) => a.type === 4,
+			);
 			if (custom) {
 				const key = `${custom.emoji?.id ?? custom.emoji?.name ?? ""}:${custom.state ?? data.discord_status}`;
 				if (text.dataset.value === key) return;
@@ -64,21 +77,28 @@ const { userId = "295975431058751498" } = Astro.props;
 					const img = document.createElement("img");
 					img.src = `https://cdn.discordapp.com/emojis/${custom.emoji.id}.png`;
 					img.alt = custom.emoji.name ?? "";
-					img.className = "inline-block size-6 align-text-bottom mr-2";
+					img.className =
+						"inline-block size-6 align-text-bottom mr-2";
 					text.appendChild(img);
 				} else if (custom.emoji?.name) {
-					text.appendChild(document.createTextNode(`${custom.emoji.name} `));
+					text.appendChild(
+						document.createTextNode(`${custom.emoji.name} `),
+					);
 				}
 
 				if (custom.state) {
 					text.appendChild(document.createTextNode(custom.state));
 				} else if (!custom.emoji) {
-					text.appendChild(document.createTextNode(data.discord_status));
+					text.appendChild(
+						document.createTextNode(data.discord_status),
+					);
 				}
 				return;
 			}
 
-			const activity = data.activities?.find((a: { type: number }) => a.type !== 4);
+			const activity = data.activities?.find(
+				(a: { type: number }) => a.type !== 4,
+			);
 			if (activity) {
 				const verb = ACTIVITY_VERBS[activity.type as number] ?? "doing";
 				setStatusText(text, `${verb} ${activity.name}`);

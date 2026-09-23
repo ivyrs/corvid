@@ -4,7 +4,12 @@ import Page from "~/layouts/Page.astro";
 import { sectionThemes } from "~/lib/sectionThemes";
 ---
 
-<Page title="blog" icon="fa-solid fa-signature" theme={sectionThemes.blog} microformat="feed">
+<Page
+	title="blog"
+	icon="fa-solid fa-signature"
+	theme={sectionThemes.blog}
+	microformat="feed"
+>
 	<div>
 		<PostList theme={sectionThemes.blog} />
 	</div>

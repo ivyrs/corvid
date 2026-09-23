@@ -16,8 +16,9 @@
     preview.exec = ''pnpm run preview "$@"'';
     astro.exec = ''pnpm run astro "$@"'';
     fmt.exec = ''pnpm run fmt "$@"'';
-    fmt-check.exec = ''pnpm run fmt:check "$@"'';
+    fmt-write.exec = ''pnpm run fmt:write "$@"'';
     lint.exec = ''pnpm run lint "$@"'';
+    check.exec = ''pnpm run check "$@"'';
     new-note.exec = ''
       DATE=$(date -u +%Y-%m-%d)
       echo "$DATE"

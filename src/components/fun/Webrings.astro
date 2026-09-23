@@ -3,16 +3,34 @@ import others from "~/data/others.json";
 ---
 
 <div class="mt-4 grid grid-cols-[repeat(1,max-content)] md:grid-cols-[repeat(4,max-content)] gap-8">
-  {
-    others.webrings.map((i) => (
+	{others.webrings.map((i) => (
 		<div class="flex gap-2">
 			<span class="flex gap-1">
-				<a class="inline-flex min-h-6 min-w-6 items-center justify-center" href={i.prev} aria-label={`${i.text}: previous site`}>{'<-'}</a>
+				<a
+					class="inline-flex min-h-6 min-w-6 items-center justify-center"
+					href={i.prev}
+					aria-label={`${i.text}: previous site`}
+				>
+					{"<-"}
+				</a>
 				<span>{i.text}</span>
-				<a class="inline-flex min-h-6 min-w-6 items-center justify-center" href={i.next} aria-label={`${i.text}: next site`}>{'->'}</a>
-				{i.rand && <a class="inline-flex min-h-6 min-w-6 items-center justify-center" href={i.rand} aria-label={`${i.text}: random site`}>{'rnd'}</a>}
+				<a
+					class="inline-flex min-h-6 min-w-6 items-center justify-center"
+					href={i.next}
+					aria-label={`${i.text}: next site`}
+				>
+					{"->"}
+				</a>
+				{i.rand && (
+					<a
+						class="inline-flex min-h-6 min-w-6 items-center justify-center"
+						href={i.rand}
+						aria-label={`${i.text}: random site`}
+					>
+						{"rnd"}
+					</a>
+				)}
 			</span>
 		</div>
-	))
-  }
+	))}
 </div>

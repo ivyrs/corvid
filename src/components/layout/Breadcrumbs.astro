@@ -39,7 +39,13 @@ const breadcrumbs = [
 					</>
 				) : (
 					<h1 class="text-lg font-bold">
-						<span aria-current="page" class:list={["text-yin dark:text-yang", currentClass]}>
+						<span
+							aria-current="page"
+							class:list={[
+								"text-yin dark:text-yang",
+								currentClass,
+							]}
+						>
 							{crumb.label}
 						</span>
 					</h1>

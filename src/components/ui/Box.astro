@@ -7,22 +7,12 @@ export interface Props {
 	theme?: Theme;
 }
 
-const {
-	title,
-	xstyle,
-	theme = "yin",
-} = Astro.props;
+const { title, xstyle, theme = "yin" } = Astro.props;
 
 const colours = themeClasses[theme];
 ---
 
-<div
-	class:list={[
-		"border-l pl-4 ml-4 w-fit",
-		colours.border,
-		xstyle,
-	]}
->
+<div class:list={["border-l pl-4 ml-4 w-fit", colours.border, xstyle]}>
 	{title && <span class="text-base block mt-0.5">{title}</span>}
 	<slot />
 </div>

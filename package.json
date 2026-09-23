@@ -5,11 +5,11 @@
 	"scripts": {
 		"dev": "astro dev",
 		"build": "astro build",
-		"deploy:fly": "fly deploy --build-arg GIT_COMMIT_SHA=$(git rev-parse HEAD 2>/dev/null || printf unknown)",
 		"preview": "astro preview",
 		"astro": "astro",
-		"fmt": "oxfmt",
-		"fmt:check": "oxfmt --check",
+		"check": "astro check",
+		"fmt": "prettier .",
+		"fmt:write": "prettier --write .",
 		"lint": "oxlint",
 		"lint:fix": "oxlint --fix"
 	},
@@ -37,9 +37,12 @@
 		"typescript": "^5.8.3"
 	},
 	"devDependencies": {
+		"@astrojs/check": "^0.9.10",
 		"@types/markdown-it": "^14.2.0",
 		"@types/sanitize-html": "^2.16.1",
-		"oxfmt": "^0.47.0",
-		"oxlint": "^1.51.0"
+		"oxlint": "^1.51.0",
+		"prettier": "^3.9.8",
+		"prettier-plugin-astro": "^1.0.1",
+		"prettier-plugin-tailwindcss": "^0.8.1"
 	}
 }

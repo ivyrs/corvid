@@ -6,14 +6,15 @@ import Prose from "~/components/ui/Prose.astro";
 import { sectionThemes } from "~/lib/sectionThemes";
 import AuthorCard from "~/components/content/AuthorCard.astro";
 
-const links = [
-	{ href: '/about' },
-	{ href: '/contact' }
-];
+const links = [{ href: "/about" }, { href: "/contact" }];
 ---
 
 <AuthorCard representative>
-	<Block title="ivyro.se:~/about.md" theme={sectionThemes.about} links={links}>
+	<Block
+		title="ivyro.se:~/about.md"
+		theme={sectionThemes.about}
+		links={links}
+	>
 		<Prose>
 			<p class="p-note sr-only">
 				Software developer, musician, and Linux enthusiast.

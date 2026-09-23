@@ -4,22 +4,20 @@ import others from "~/data/others.json";
 ---
 
 <div class="grid grid-cols-[repeat(3,max-content)] md:grid-cols-[repeat(6,max-content)] gap-2">
-	{
-		others.buttons.map((i) => {
-			return (
-				<a href={"https://" + i.link} target="_blank" rel="noreferrer">
-					<Image
-						style={"image-rendering: pixelated;"}
-						loading={"eager"}
-						src={i.image}
-						width={88}
-						height={31}
-						alt={i.alt || i.link}
-					/>
-				</a>
-			);
-		})
-	}
+	{others.buttons.map((i) => {
+		return (
+			<a href={"https://" + i.link} target="_blank" rel="noreferrer">
+				<Image
+					style={"image-rendering: pixelated;"}
+					loading={"eager"}
+					src={i.image}
+					width={88}
+					height={31}
+					alt={i.alt || i.link}
+				/>
+			</a>
+		);
+	})}
 </div>
 
 <!-- <p>you can hot-link my button from this url: <code class="text-yin dark:text-yang">https://ivyro.se/img/ivy-rs.png</code></p> -->

@@ -5,34 +5,29 @@ import Page from "~/layouts/Page.astro";
 
 const entries = await getCollection("pages");
 const sorted = entries
-  .filter((i) => i.data.collection)
-  .sort((a, b) => {
-    const titleA = a.data.title || a.id;
-    const titleB = b.data.title || b.id;
-    return titleA.localeCompare(titleB);
-  });
+	.filter((i) => i.data.collection)
+	.sort((a, b) => {
+		const titleA = a.data.title || a.id;
+		const titleB = b.data.title || b.id;
+		return titleA.localeCompare(titleB);
+	});
 ---
 
-<Page
-  title="collections"
-  icon="fa-solid fa-boxes-stacked"
->
+<Page title="collections" icon="fa-solid fa-boxes-stacked">
 	<ul class="fa-ul flex flex-col gap-1">
-    {
-      sorted.map((i) => {
-        return (
-          <li>
-            <span class="fa-li">
-              <Icon name={i.data.icon} />
-            </span>
-            <a
-              class="link"
-              href={`/${i.id}`}
-            >{`${i.data.title || "./" + i.id.replace(/^collections\//, "")}`}</a>{" "}
-            {i.data.desc && `- ${i.data.desc}`}
-          </li>
-        );
-      })
-    }
-  </ul>
+		{sorted.map((i) => {
+			return (
+				<li>
+					<span class="fa-li">
+						<Icon name={i.data.icon} />
+					</span>
+					<a
+						class="link"
+						href={`/${i.id}`}
+					>{`${i.data.title || "./" + i.id.replace(/^collections\//, "")}`}</a>{" "}
+					{i.data.desc && `- ${i.data.desc}`}
+				</li>
+			);
+		})}
+	</ul>
 </Page>

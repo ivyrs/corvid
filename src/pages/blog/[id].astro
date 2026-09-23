@@ -9,6 +9,9 @@ import TOC from "~/components/ui/TableOfContents.astro";
 import { getBlogPosts } from "~/lib/blog";
 import { sectionThemes } from "~/lib/sectionThemes";
 import { render } from "astro:content";
+import type { InferGetStaticPropsType } from "astro";
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
 export async function getStaticPaths() {
 	const posts = await getBlogPosts();
@@ -29,29 +32,28 @@ const hasSideNotes = post.body?.includes("<SideNote") ?? false;
 	desc={d.desc}
 	date={d.date}
 	icon={d.icon}
-	publish={d.publish}
 	theme={sectionThemes.blog}
 	microformat="entry"
 >
 	<div class="e-content">
-	{
-		d.cw && (
+		{d.cw && (
 			<p class="my-2 text-yin-7 dark:text-yin-3 flex gap-2">
 				<Icon name="fa-solid fa-burst" />
 				<span>cw: {d.cw}</span>
 			</p>
-		)
-	}
-	
-	<section class="lg:grid lg:grid-cols-[minmax(0,65ch)_16rem] lg:gap-12 lg:items-start" >
-		<Prose
-			class={`!prose-headings:mt-12 !prose-headings:mb-8 ${hasSideNotes ? "lg:pr-[19rem]" : ""}`}
-		>
-			<Content components={{ blockquote: Quote }} />
-		</Prose>
+		)}
 
-		{headings.length > 1 && <TOC headings={headings} theme={sectionThemes.blog} />}
-	</section>
+		<section class="lg:grid lg:grid-cols-[minmax(0,65ch)_16rem] lg:gap-12 lg:items-start">
+			<Prose
+				class={`!prose-headings:mt-12 !prose-headings:mb-8 ${hasSideNotes ? "lg:pr-[19rem]" : ""}`}
+			>
+				<Content components={{ blockquote: Quote }} />
+			</Prose>
+
+			{headings.length > 1 && (
+				<TOC headings={headings} theme={sectionThemes.blog} />
+			)}
+		</section>
 	</div>
 
 	{d.tags && <BlogTags tags={d.tags} />}

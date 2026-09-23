@@ -9,6 +9,6 @@ export function titleConstructor(i: string | undefined): string {
 	return i ? `${i} | ${site.title + showDev()}` : site.title + showDev();
 }
 
-export function descriptionConstructor(i: string): string {
+export function descriptionConstructor(i: string | undefined): string {
 	return i ? i : site.desc;
 }

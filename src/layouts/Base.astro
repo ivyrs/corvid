@@ -6,17 +6,34 @@ import Header from "~/components/layout/Header.astro";
 import Footer from "~/components/layout/Footer.astro";
 import { site } from "~/site.config";
 
-const { title, desc, feedBase, showHeader = false, showFooter = true } = Astro.props;
+interface Props {
+	title?: string;
+	desc?: string;
+	feedBase?: string;
+	showHeader?: boolean;
+	showFooter?: boolean;
+}
+
+const {
+	title,
+	desc,
+	feedBase,
+	showHeader = false,
+	showFooter = true,
+} = Astro.props;
 const canonical = new URL(Astro.url.pathname, site.url).href;
 ---
 
 <!doctype html>
 <html lang="en">
-	<Metadata title={title} desc={desc} feedBase={feedBase} canonical={canonical} />
+	<Metadata
+		title={title}
+		desc={desc}
+		feedBase={feedBase}
+		canonical={canonical}
+	/>
 
-	<body
-		class="bg-yang text-yin dark:bg-yin dark:text-yang p-4 sm:p-8 font-sans text-pretty max-w-6xl [--section-accent:var(--color-yin-7)] dark:[--section-accent:var(--color-yin-2)]"
-	>
+	<body class="bg-yang text-yin dark:bg-yin dark:text-yang p-4 sm:p-8 font-sans text-pretty max-w-6xl [--section-accent:var(--color-yin-7)] dark:[--section-accent:var(--color-yin-2)]">
 		<a
 			href="#content"
 			class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:rounded-sm focus:bg-yang focus:px-3 focus:py-2 focus:text-yin focus:outline-2 dark:focus:bg-yin dark:focus:text-yang"

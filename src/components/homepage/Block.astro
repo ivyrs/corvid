@@ -30,12 +30,11 @@ const colours = themeClasses[theme];
 
 	<slot />
 
-{links && (
-	<div class="mt-4 flex flex-wrap gap-x-4">
-		{links.map(({ href, text }) => (
-			<a href={href}>
-				→ {text ?? href}
-			</a>
-		))}
-	</div>
-)}</section>
+	{links && (
+		<div class="mt-4 flex flex-wrap gap-x-4">
+			{links.map(({ href, text }) => (
+				<a href={href}>→ {text ?? href}</a>
+			))}
+		</div>
+	)}
+</section>

@@ -12,9 +12,7 @@ const { timezone = "Europe/London" } = Astro.props;
 	data-timezone={timezone}
 >
 	<span id="ivy-time-value">--:--</span>
-	<span class="text-yin-7 dark:text-yin-3">
-		({timezone})
-	</span>
+	<span class="text-yin-7 dark:text-yin-3">({timezone})</span>
 	<span id="ivy-time-birthday"></span>
 </div>
 
@@ -40,11 +38,7 @@ const { timezone = "Europe/London" } = Astro.props;
 		return month === "10" && day === "16";
 	}
 
-	function tick(
-		timezone: string,
-		time: HTMLElement,
-		birthday: HTMLElement,
-	) {
+	function tick(timezone: string, time: HTMLElement, birthday: HTMLElement) {
 		time.textContent = formatTime(timezone);
 		birthday.textContent = isBirthday(timezone)
 			? " 🎂 it's my birthday!"

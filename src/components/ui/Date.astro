@@ -1,11 +1,13 @@
 ---
 import { formattedDate, isoDate } from "~/lib/time";
 interface Props {
-  date: Date | string;
-  showTime?: boolean;
-  class?: string;
+	date: Date | string;
+	showTime?: boolean;
+	class?: string;
 }
 const { date, showTime, class: className } = Astro.props;
 ---
 
-<time class={className} datetime={isoDate(date)}>{formattedDate(date, showTime)}</time>
+<time class={className} datetime={isoDate(date)}>
+	{formattedDate(date, showTime)}
+</time>

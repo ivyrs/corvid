@@ -10,7 +10,12 @@ const latest = posts.slice(0, 2);
 const older = posts.slice(2, 5);
 ---
 
-<Block title="/blog" theme={sectionThemes.blog} links={[{href: "/blog"}]} microformat="h-feed">
+<Block
+	title="/blog"
+	theme={sectionThemes.blog}
+	links={[{ href: "/blog" }]}
+	microformat="h-feed"
+>
 	<div class="grid gap-6">
 		<div class="grid gap-4 sm:grid-cols-2">
 			{latest.map((post) => (
@@ -24,31 +29,29 @@ const older = posts.slice(2, 5);
 					</span>
 
 					{post.data.desc && (
-						<p class="p-summary mt-1">
-							{post.data.desc}
-						</p>
+						<p class="p-summary mt-1">{post.data.desc}</p>
 					)}
 					<AuthorCard authorProperty hidden />
 				</article>
 			))}
 		</div>
 
-<div class="grid gap-x-6 gap-y-4 sm:grid-cols-2 xl:grid-cols-3">
-	{older.map((post) => (
-		<article class="h-entry">
-			<a
-				href={`/blog/${post.id}`}
-				class="p-name u-url u-uid block"
-			>
-				{post.data.title}
-			</a>
+		<div class="grid gap-x-6 gap-y-4 sm:grid-cols-2 xl:grid-cols-3">
+			{older.map((post) => (
+				<article class="h-entry">
+					<a
+						href={`/blog/${post.id}`}
+						class="p-name u-url u-uid block"
+					>
+						{post.data.title}
+					</a>
 
-			<span class="text-yin-7 dark:text-yin-3">
-				<Date date={post.data.date} class="dt-published" />
-			</span>
-			<AuthorCard authorProperty hidden />
-		</article>
-	))}
-</div>
+					<span class="text-yin-7 dark:text-yin-3">
+						<Date date={post.data.date} class="dt-published" />
+					</span>
+					<AuthorCard authorProperty hidden />
+				</article>
+			))}
 		</div>
+	</div>
 </Block>

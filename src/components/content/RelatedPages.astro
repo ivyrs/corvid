@@ -15,17 +15,15 @@ const sorted = ids
 	.filter((i) => i !== undefined);
 ---
 
-{
-	sorted.length > 0 && (
-		<div class="mt-4 w-full max-w-128 border-t-1 border-dashed border-[var(--section-accent)] pt-2">
-			<p class="text-yin-7 dark:text-yin-3 mb-1">related pages</p>
-			<LinkRow>
-				{sorted.map((i) => (
-					<Link href={`/${i.id}`} icon={i.data.icon}>
-						{i.data.title || "/" + i.id}
-					</Link>
-				))}
-			</LinkRow>
-		</div>
-	)
-}
+{sorted.length > 0 && (
+	<div class="mt-4 w-full max-w-128 border-t-1 border-dashed border-[var(--section-accent)] pt-2">
+		<p class="text-yin-7 dark:text-yin-3 mb-1">related pages</p>
+		<LinkRow>
+			{sorted.map((i) => (
+				<Link href={`/${i.id}`} icon={i.data.icon}>
+					{i.data.title || "/" + i.id}
+				</Link>
+			))}
+		</LinkRow>
+	</div>
+)}

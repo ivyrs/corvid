@@ -1,8 +1,11 @@
 ---
+import type { InferGetStaticPropsType } from "astro";
 import PostList from "~/components/content/BlogList.astro";
 import Page from "~/layouts/Page.astro";
 import { getAllTags } from "~/lib/blog";
 import { sectionThemes } from "~/lib/sectionThemes";
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
 export async function getStaticPaths() {
 	const tags = await getAllTags();
@@ -10,7 +13,7 @@ export async function getStaticPaths() {
 		params: { tag },
 		props: { tag },
 	}));
-};
+}
 
 const { tag } = Astro.props;
 ---

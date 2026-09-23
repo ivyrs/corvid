@@ -6,7 +6,11 @@ import Webrings from "../fun/Webrings.astro";
 import { sectionThemes } from "~/lib/sectionThemes";
 ---
 
-<Block title="other sites" theme={sectionThemes.sites} links={[{href: "/sites"}]}>
+<Block
+	title="other sites"
+	theme={sectionThemes.sites}
+	links={[{ href: "/sites" }]}
+>
 	<Buttons />
 	<Webrings />
 </Block>

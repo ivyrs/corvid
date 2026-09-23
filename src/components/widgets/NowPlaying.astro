@@ -26,6 +26,20 @@ const { user = "ivyt" } = Astro.props;
 </div>
 
 <script>
+	import z from "astro/zod";
+
+	const trackMetadataSchema = z.object({
+		track_name: z.string(),
+		artist_name: z.string(),
+	});
+
+	const listenSchema = z.object({
+		track_metadata: trackMetadataSchema,
+	});
+
+	const payloadSchema = z.object({ listens: z.array(listenSchema) });
+	const responseSchema = z.object({ payload: z.array(payloadSchema) });
+
 	function setStatus(
 		container: HTMLElement,
 		elements: HTMLElement[],
@@ -49,7 +63,7 @@ const { user = "ivyt" } = Astro.props;
 	) {
 		try {
 			const playingRes = await fetch(
-				`https://api.listenbrainz.org/1/user/${user}/playing-now`
+				`https://api.listenbrainz.org/1/user/${user}/playing-now`,
 			);
 			const playingData = await playingRes.json();
 			const nowListen = playingData.payload?.listens?.[0];
@@ -57,13 +71,17 @@ const { user = "ivyt" } = Astro.props;
 			if (nowListen) {
 				const { track_name, artist_name } = nowListen.track_metadata;
 
-				setStatus(container, [prefix, track, by, artist], ["listening to ", track_name, "by ", artist_name]);
+				setStatus(
+					container,
+					[prefix, track, by, artist],
+					["listening to ", track_name, "by ", artist_name],
+				);
 
 				return;
 			}
 
 			const recentRes = await fetch(
-				`https://api.listenbrainz.org/1/user/${user}/listens?count=1`
+				`https://api.listenbrainz.org/1/user/${user}/listens?count=1`,
 			);
 			const recentData = await recentRes.json();
 			const lastListen = recentData.payload?.listens?.[0];
@@ -71,12 +89,24 @@ const { user = "ivyt" } = Astro.props;
 			if (lastListen) {
 				const { track_name, artist_name } = lastListen.track_metadata;
 
-				setStatus(container, [prefix, track, by, artist], ["last listened to ", track_name, "by ", artist_name]);
+				setStatus(
+					container,
+					[prefix, track, by, artist],
+					["last listened to ", track_name, "by ", artist_name],
+				);
 			} else {
-				setStatus(container, [prefix, track, by, artist], ["no recent listens", "", "", ""]);
+				setStatus(
+					container,
+					[prefix, track, by, artist],
+					["no recent listens", "", "", ""],
+				);
 			}
 		} catch {
-			setStatus(container, [prefix, track, by, artist], ["couldn't load listening status", "", "", ""]);
+			setStatus(
+				container,
+				[prefix, track, by, artist],
+				["couldn't load listening status", "", "", ""],
+			);
 		}
 	}
 

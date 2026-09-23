@@ -7,21 +7,25 @@ interface Props {
 	representative?: boolean;
 }
 
-const { authorProperty = false, hidden = false, representative = false } = Astro.props;
+const {
+	authorProperty = false,
+	hidden = false,
+	representative = false,
+} = Astro.props;
 ---
 
-<div
-	class:list={[
-		"h-card",
-		authorProperty && "p-author",
-		hidden && "sr-only",
-	]}
->
+<div class:list={["h-card", authorProperty && "p-author", hidden && "sr-only"]}>
 	<div class:list={[!hidden && "sr-only"]}>
 		<a class="p-name u-url u-uid" href={representative ? "/" : author.url}>
 			{author.name}
 		</a>
-		<img class="u-photo" src={author.photo} alt="" width="180" height="180" />
+		<img
+			class="u-photo"
+			src={author.photo}
+			alt=""
+			width="180"
+			height="180"
+		/>
 	</div>
 	<slot />
 </div>

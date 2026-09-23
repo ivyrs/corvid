@@ -13,7 +13,7 @@ const blog = defineCollection({
 		tags: z.array(z.string()).optional(),
 		desc: z.string().optional(),
 		publish: z.boolean().default(false),
-		icon: z.string().default("fa-solid fa-signature").optional(),
+		icon: z.string().default("fa-solid fa-signature"),
 		cw: z.string().optional(),
 	}),
 });
@@ -21,11 +21,25 @@ const blog = defineCollection({
 const pages = defineCollection({
 	loader: glob({ pattern: ["**/*.md", "**/*.mdx"], base: p + "pages" }),
 	schema: z.object({
-		title: z.string().optional(),
+		title: z.string().optional(), // should be auto generated from file name
 		desc: z.string().optional(),
 		date: z.date().optional(),
-		icon: z.string().optional().default("fa-solid fa-star"),
+		icon: z.string().default("fa-solid fa-star"),
 		related: z.array(z.string()).optional(),
+		collection: z.boolean().default(false),
+		theme: z
+			.enum([
+				"gray",
+				"red",
+				"pink",
+				"purple",
+				"blue",
+				"green",
+				"yellow",
+				"orange",
+				"yin",
+			])
+			.optional(),
 	}),
 });
 

@@ -4,8 +4,8 @@ import type { Theme } from "~/lib/sectionThemes";
 import Post from "./BlogPost.astro";
 
 interface Props {
-  tag?: string;
-  theme?: Theme;
+	tag?: string;
+	theme?: Theme;
 }
 
 const { tag, theme } = Astro.props;
@@ -13,9 +13,7 @@ const posts = await getBlogPosts(tag);
 ---
 
 <ul class="flex flex-col gap-2">
-  {
-    posts.map((i) => {
-      return <Post i={i} theme={theme} />;
-    })
-  }
+	{posts.map((i) => {
+		return <Post i={i} theme={theme} />;
+	})}
 </ul>

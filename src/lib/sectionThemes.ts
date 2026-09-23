@@ -83,5 +83,7 @@ export type Section = keyof typeof sectionThemes;
 export function themeForPath(pathname: string): Theme {
 	const section = pathname.split("/").filter(Boolean)[0];
 
-	return section && section in sectionThemes ? sectionThemes[section as Section] : "yin";
+	return section && section in sectionThemes
+		? sectionThemes[section as Section]
+		: "yin";
 }
