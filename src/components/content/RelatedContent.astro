@@ -1,0 +1,22 @@
+---
+import { getRelatedContent, contentTitle, contentUrl } from "~/lib/content";
+import Link from "~/components/ui/Link.astro";
+import LinkRow from "~/components/ui/LinkRow.astro";
+interface Props {
+	ids: string[];
+}
+const entries = await getRelatedContent(Astro.props.ids);
+---
+
+{entries.length > 0 && (
+	<div class="mt-4 border-t border-dashed pt-2">
+		<p>related content</p>
+		<LinkRow>
+			{entries.map((entry) => (
+				<Link href={contentUrl(entry)} icon={entry.data.icon}>
+					{contentTitle(entry)}
+				</Link>
+			))}
+		</LinkRow>
+	</div>
+)}

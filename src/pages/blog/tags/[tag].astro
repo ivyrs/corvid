@@ -2,7 +2,7 @@
 import type { InferGetStaticPropsType } from "astro";
 import PostList from "~/components/content/BlogList.astro";
 import Page from "~/layouts/Page.astro";
-import { getAllTags } from "~/lib/blog";
+import { getAllTags } from "~/lib/content";
 import { sectionThemes } from "~/lib/sectionThemes";
 
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;

@@ -42,3 +42,5 @@ devenv.local.yaml
 # pre-commit
 .pre-commit-config.yaml
 /.archive
+content/blog/names-are-changing.mdx
+content/blog/fountain-pen-of-youth.mdx

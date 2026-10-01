@@ -1,0 +1,19 @@
+---
+import { getNotes, contentTitle, contentUrl } from "~/lib/content";
+import Tags from "./BlogTags.astro";
+interface Props {
+	tag?: string;
+}
+const notes = await getNotes(Astro.props.tag);
+---
+
+<ul class="flex flex-col gap-4">
+	{notes.map((note) => (
+		<li>
+			<a href={contentUrl(note)}>{contentTitle(note)}</a>
+			{note.data.desc && <p>{note.data.desc}</p>}
+			<Tags tags={note.data.tags} base="/notes/tags" />
+		</li>
+	))}
+</ul>
+{notes.length === 0 && <p>No notes yet.</p>}

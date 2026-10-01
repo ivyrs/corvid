@@ -1,0 +1,29 @@
+---
+import Link from "~/components/ui/Link.astro";
+import Page from "~/layouts/Page.astro";
+import { getAllTags, getNotes } from "~/lib/content";
+
+const tags = await getAllTags("notes");
+---
+
+<Page title="tags" feedBase="/notes/feed">
+	<ul class="ml-4">
+		{tags
+			.filter((i) => {
+				if (i == undefined) return false;
+				return true;
+			})
+			.map(async (i) => {
+				return (
+					<li>
+						<Link
+							href={"/notes/tags/" + encodeURIComponent(i)}
+							icon="fa-solid fa-hashtag"
+						>
+							{i} ({(await getNotes(i)).length})
+						</Link>
+					</li>
+				);
+			})}
+	</ul>
+</Page>

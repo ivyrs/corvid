@@ -1,0 +1,11 @@
+---
+import NoteList from "~/components/content/NoteList.astro";
+import Page from "~/layouts/Page.astro";
+---
+
+<Page title="notes" feedBase="/notes/feed">
+	<p>
+		<a href="/notes/tags">tags</a>
+	</p>
+	<NoteList />
+</Page>
