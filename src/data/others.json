@@ -29,15 +29,6 @@
 	],
 	"buttons": [
 		{
-			"link": "msmsmsm.com",
-			"image": "/img/msmsmsm.png",
-			"alt": "RIP SOPHIE"
-		},
-		{
-			"link": "pxlarea.com/x16y10",
-			"image": "/img/pixel-area-88-x16y10.png"
-		},
-		{
 			"link": "xela.zone",
 			"image": "https://geo.thei.rs/88x31/xela.png",
 			"alt": "an orange to purple gradient background with the text xela.zone over top"
@@ -70,6 +61,18 @@
 		{
 			"link": "nyoemii.dev",
 			"image": "https://nyoemii.dev/media/img/button.png"
+		}
+	],
+
+	"decor": [
+		{
+			"link": "msmsmsm.com",
+			"image": "/img/msmsmsm.png",
+			"alt": "RIP SOPHIE"
+		},
+		{
+			"link": "pxlarea.com/x16y10",
+			"image": "/img/pixel-area-88-x16y10.png"
 		}
 	]
 }

@@ -23,13 +23,7 @@ const data = post.data;
 let title = data.title || post.id.split("/").pop();
 ---
 
-<Layout
-	title={title}
-	desc={data.desc}
-	date={data.date}
-	icon={data.icon}
-	theme={data.theme}
->
+<Layout title={title} desc={data.desc} date={data.date} theme={data.theme}>
 	{post.id === "about" ? (
 		<AuthorCard>
 			<Prose>

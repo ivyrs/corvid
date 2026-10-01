@@ -1,10 +1,17 @@
 ---
 import { Image } from "astro:assets";
-import others from "~/data/others.json";
+
+type Button = {
+	image: string;
+	link: string;
+	alt?: string;
+};
+
+const { buttons } = Astro.props;
 ---
 
 <div class="grid grid-cols-[repeat(3,max-content)] md:grid-cols-[repeat(6,max-content)] gap-2">
-	{others.buttons.map((i) => {
+	{buttons.map((i: Button) => {
 		return (
 			<a href={"https://" + i.link} target="_blank" rel="noreferrer">
 				<Image

@@ -1,0 +1,43 @@
+---
+import { Image as AstroImage, type LocalImageProps } from "astro:assets";
+
+type ImageSize = "natural" | "small" | "medium" | "large" | "full";
+type Props = Omit<LocalImageProps, "alt" | "class"> & {
+	alt: string;
+	caption?: string;
+	size?: ImageSize;
+	class?: string;
+};
+
+const {
+	src,
+	alt,
+	caption,
+	size = "natural",
+	class: className,
+	...imageProps
+} = Astro.props;
+
+const sizes = {
+	natural: "corvid-image--natural",
+	small: "corvid-image--small",
+	medium: "corvid-image--medium",
+	large: "corvid-image--large",
+	full: "corvid-image--full",
+} satisfies Record<ImageSize, string>;
+
+const optimizedImageProps = {
+	...imageProps,
+	src,
+	alt,
+	class: "corvid-image__media",
+} as LocalImageProps;
+---
+
+<figure class:list={["corvid-image", sizes[size], className]}>
+	<AstroImage {...optimizedImageProps} />
+
+	{caption && (
+		<figcaption class="corvid-image__caption">{caption}</figcaption>
+	)}
+</figure>

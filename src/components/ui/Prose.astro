@@ -9,10 +9,51 @@ const { class: className } = Astro.props;
 	<slot />
 </div>
 
+<script>
+	document
+		.querySelectorAll<HTMLPreElement>("pre.code-block")
+		.forEach((pre) => {
+			const language = pre.dataset.language ?? "text";
+
+			const wrapper = document.createElement("div");
+			wrapper.className = "code-block-wrapper";
+
+			const header = document.createElement("div");
+			header.className = "code-header";
+
+			const label = document.createElement("span");
+			label.className = "code-language";
+			label.textContent = language;
+
+			const button = document.createElement("button");
+			button.className = "code-copy";
+			button.type = "button";
+			button.textContent = "copy";
+
+			button.addEventListener("click", async () => {
+				const code = pre.querySelector("code");
+
+				await navigator.clipboard.writeText(code?.textContent ?? "");
+
+				button.textContent = "copied!";
+
+				setTimeout(() => {
+					button.textContent = "copy";
+				}, 1500);
+			});
+
+			header.append(label, button);
+
+			pre.before(wrapper);
+			wrapper.append(header, pre);
+		});
+</script>
+
 <style is:global>
 	@reference "../../styles/global.css";
 	.content {
 		color: var(--color-yin);
+		@apply max-w-3xl text-pretty;
 	}
 
 	.content :where(h1, h2, h3, h4, h5, h6) {
@@ -44,10 +85,115 @@ const { class: className } = Astro.props;
 		margin-block: 1rem;
 	}
 
-	@media (prefers-color-scheme: dark) {
+	.dark {
 		.content,
 		.content :where(h1, h2, h3, h4, h5, h6) {
 			color: var(--color-yang);
 		}
+	}
+
+	.content :where(ul) {
+		list-style-type: disc;
+		padding-left: 1.5rem;
+	}
+
+	.content :where(ol) {
+		list-style-type: decimal;
+		padding-left: 1.5rem;
+	}
+
+	/* tables */
+	.content :where(table) {
+		border-collapse: collapse;
+		margin-block: 0.75rem;
+		width: fit-content;
+		min-width: 33rem;
+		margin: 0;
+	}
+
+	.content :where(th) {
+		padding: 0.25rem 1rem 0.4rem 0;
+		text-align: left;
+
+		border-bottom: 1px dashed var(--section-accent);
+	}
+
+	.content :where(td) {
+		padding: 0.15rem 1rem 0.15rem 0;
+		vertical-align: top;
+	}
+
+	.content :where(th:first-child, td:first-child) {
+		width: 15rem;
+	}
+
+	.content :where(th:last-child, td:last-child) {
+		padding-right: 0;
+	}
+
+	.content :where(.code-block-wrapper) {
+		width: fit-content;
+		max-width: 100%;
+		margin-block: 0.75rem;
+	}
+
+	.content :where(.code-header) {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+
+		padding: 0.25rem 0.5rem;
+
+		color: var(--text-muted);
+		font-size: 0.8em;
+
+		border-bottom: 1px dashed var(--section-accent);
+	}
+
+	.content :where(.code-language) {
+		color: var(--text-muted);
+	}
+
+	.content :where(.code-copy) {
+		padding: 0;
+		border: 0;
+
+		color: var(--section-accent);
+		background: transparent;
+		font: inherit;
+		cursor: pointer;
+	}
+
+	.content :where(.code-copy:hover) {
+		text-decoration: underline dashed;
+		text-underline-offset: 4px;
+	}
+
+	.content :where(.code-block-wrapper pre) {
+		width: fit-content;
+		max-width: 100%;
+		margin: 0;
+		padding: 0.75rem 1rem;
+
+		overflow-x: auto;
+		white-space: pre;
+
+		border-left: 1px dashed var(--section-accent);
+	}
+
+	.content :where(.code-block-wrapper pre code) {
+		padding: 0;
+		border: 0;
+		background: transparent;
+
+		font-size: 0.9em;
+		line-height: 1.5;
+	}
+
+	.content :where(:not(pre) > code) {
+		padding-inline: 0.25em;
+
+		color: var(--section-accent);
+		background: color-mix(in srgb, var(--section-accent) 8%, transparent);
 	}
 </style>

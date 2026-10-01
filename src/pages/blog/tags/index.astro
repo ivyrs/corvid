@@ -7,7 +7,7 @@ import { sectionThemes } from "~/lib/sectionThemes";
 const tags = await getAllTags();
 ---
 
-<Page title="tags" icon="fa-solid fa-tag" theme={sectionThemes.blog}>
+<Page title="tags" theme={sectionThemes.blog}>
 	<ul class="ml-4">
 		{tags
 			.filter((i) => {

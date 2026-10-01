@@ -13,7 +13,6 @@ interface Props {
 	desc?: string;
 	feedBase?: string;
 	date?: Date;
-	icon?: string;
 	path?: string;
 	microformat?: "entry" | "feed";
 	theme?: Theme;
@@ -27,7 +26,6 @@ const {
 	desc,
 	feedBase,
 	date,
-	icon,
 	path,
 	microformat,
 	theme,
@@ -44,11 +42,21 @@ const permalink = new URL(Astro.url.pathname, site.url).href;
 	showHeader={showHeader}
 	showFooter={showFooter}
 >
+	{showPageHeader && (
+		<PageHead
+			title={title}
+			desc={desc}
+			date={date}
+			path={path}
+			colours={colours}
+			microformat={microformat}
+		/>
+	)}
 	<main
 		id="content"
 		tabindex="-1"
 		class:list={[
-			"ml-2 pl-4 py-2 border-l-1 border-dashed",
+			"pl-4 border-l-1 border-dashed",
 			colours.border,
 			colours.links,
 			colours.accent,
@@ -56,17 +64,6 @@ const permalink = new URL(Astro.url.pathname, site.url).href;
 			microformat === "feed" && "h-feed",
 		]}
 	>
-		{showPageHeader && (
-			<PageHead
-				title={title}
-				desc={desc}
-				date={date}
-				icon={icon}
-				path={path}
-				headingClass={colours.heading}
-				microformat={microformat}
-			/>
-		)}
 		{microformat === "entry" && (
 			<>
 				<a class="u-url u-uid" href={permalink} hidden>

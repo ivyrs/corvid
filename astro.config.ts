@@ -9,7 +9,9 @@ import icon from "astro-icon";
 import { unified } from "@astrojs/markdown-remark";
 import rehypeSlug from "rehype-slug";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
-// import { rehypeFootnoteHr } from "~/lib/rehype";
+
+import { codeBlockUi, uchuDark } from "./src/lib/shiki";
+import { rehypeCorvidImages } from "./src/lib/rehype-images";
 
 export default defineConfig({
 	site: "https://ivyro.se",
@@ -19,6 +21,9 @@ export default defineConfig({
 		plugins: [tailwindcss()],
 		server: {
 			allowedHosts: ["aspen", "alder", "alder.ocelot-perch.ts.net"], // so i can use tailscale magicDNS
+			watch: {
+				ignored: ["**/.devenv/**"],
+			},
 		},
 	},
 
@@ -33,6 +38,7 @@ export default defineConfig({
 			},
 			rehypePlugins: [
 				rehypeSlug,
+				rehypeCorvidImages,
 				// rehypeFootnoteHr,
 				[
 					rehypeAutolinkHeadings,
@@ -68,7 +74,8 @@ export default defineConfig({
 			],
 		}),
 		shikiConfig: {
-			theme: "catppuccin-mocha",
+			theme: uchuDark,
+			transformers: [codeBlockUi],
 		},
 	},
 
