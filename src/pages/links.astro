@@ -1,0 +1,67 @@
+---
+import Page from "~/layouts/Page.astro";
+import Block from "~/components/homepage/Block.astro";
+import Prose from "~/components/ui/Prose.astro";
+import Bio from "c#links.mdx";
+
+const headingStyles = [
+	"[&_h1]:text-xl",
+	"[&_h1]:font-semibold",
+	"[&_h1]:tracking-tight",
+	"[&_h1]:mb-3",
+	"[&_p]:mb-4",
+	"[&_p]:leading-relaxed",
+];
+
+const links = [
+	{ label: "ivyro.se", href: "https://ivyro.se" },
+	{
+		label: "/contact",
+		href: "https://ivyro.se/contact",
+		indent: true,
+		gap: true,
+	},
+	{ label: "fediverse", href: "https://fedi.ivy.rs/@ivy" },
+	{ label: "ivy@ivy.rs", href: "mailto:ivy@ivy.rs" },
+	{ label: "signal", href: "/signal", gap: true },
+	{ label: "codeberg", href: "https://codeberg.org/ivyrs" },
+	{ label: "github", href: "https://github.com/ivyrs", gap: true },
+	{ label: "ssh keys", href: "https://ivyro.se/ssh" },
+];
+---
+
+<Page
+	title="/home/ivy/links"
+	showHeader={false}
+	showPageHeader={false}
+	showFooter={false}
+>
+	<div class="page-rule flex flex-col gap-4">
+		<Block title="ivy.profile()" theme="purple">
+			<Prose>
+				<div class:list={headingStyles}>
+					<Bio />
+				</div>
+			</Prose>
+		</Block>
+
+		<Block title="ivy.links()" theme="green">
+			<ul class="flex flex-col gap-3">
+				{links.map((link) => (
+					<li class:list={{ "pl-8": link.indent, "mb-2": link.gap }}>
+						{link.indent ? "└─ " : "- "}
+						<a
+							href={link.href}
+							class:list={[
+								"underline decoration-dotted underline-offset-4",
+								"transition-colors hover:text-green-2",
+							]}
+						>
+							{link.label}
+						</a>
+					</li>
+				))}
+			</ul>
+		</Block>
+	</div>
+</Page>
