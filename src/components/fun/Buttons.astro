@@ -10,7 +10,7 @@ type Button = {
 const { buttons } = Astro.props;
 ---
 
-<div class="grid grid-cols-[repeat(3,max-content)] md:grid-cols-[repeat(6,max-content)] gap-2">
+<div class="grid grid-cols-[repeat(3,max-content)] md:grid-cols-[repeat(4,max-content)] gap-2">
 	{buttons.map((i: Button) => {
 		return (
 			<a href={"https://" + i.link} target="_blank" rel="noreferrer">

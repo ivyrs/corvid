@@ -20,9 +20,7 @@ const sorted = ids
 		<p class="text-yin-7 dark:text-yin-3 mb-1">related pages</p>
 		<LinkRow>
 			{sorted.map((i) => (
-				<Link href={`/${i.id}`} icon={i.data.icon}>
-					{i.data.title || "/" + i.id}
-				</Link>
+				<a href={`/${i.id}`}>{i.data.title || "/" + i.id}</a>
 			))}
 		</LinkRow>
 	</div>

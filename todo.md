@@ -1,6 +1,6 @@
-- [ ] new button
+- [x] new button
 - [ ] make an og-image, wire it up to og:image in Metadata.astro (generated one looked bad)
-- [ ] make atom and json feeds
+- [x] make atom and json feeds
 
 - [ ] share a recipe
 - [ ] publish a photo

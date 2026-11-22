@@ -10,7 +10,7 @@ const pathname = path ?? Astro.url.pathname;
 const paths = pathname.split("/").filter(Boolean);
 
 const breadcrumbs = [
-	{ label: "~", href: "/" },
+	{ label: "$HOME", href: "/" },
 	...paths.map((segment, i) => ({
 		label: i === paths.length - 1 && title ? title : segment,
 		href: "/" + paths.slice(0, i + 1).join("/"),

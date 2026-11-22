@@ -26,20 +26,6 @@ const { user = "ivyt" } = Astro.props;
 </div>
 
 <script>
-	import z from "astro/zod";
-
-	const trackMetadataSchema = z.object({
-		track_name: z.string(),
-		artist_name: z.string(),
-	});
-
-	const listenSchema = z.object({
-		track_metadata: trackMetadataSchema,
-	});
-
-	const payloadSchema = z.object({ listens: z.array(listenSchema) });
-	const responseSchema = z.object({ payload: z.array(payloadSchema) });
-
 	function setStatus(
 		container: HTMLElement,
 		elements: HTMLElement[],

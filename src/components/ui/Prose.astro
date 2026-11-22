@@ -60,6 +60,14 @@ const { class: className } = Astro.props;
 		margin-block: 0.5rem;
 		margin-top: 0.75rem;
 		color: var(--color-yin);
+		font-size: 1.1em;
+		font-weight: 500;
+		font-style: italic;
+	}
+
+	.content :where(h1, h2, h3, h4, h5, h6)::before {
+		content: "> ";
+		color: var(--section-accent);
 	}
 
 	.content :where(p) {
@@ -83,6 +91,7 @@ const { class: className } = Astro.props;
 
 	.content :where(hr) {
 		margin-block: 1rem;
+		color: var(--section-accent);
 	}
 
 	.dark {

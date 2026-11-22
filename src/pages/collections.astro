@@ -1,6 +1,5 @@
 ---
 import { getCollection } from "astro:content";
-import Icon from "~/components/ui/Icon.astro";
 import Page from "~/layouts/Page.astro";
 
 const entries = await getCollection("pages");
@@ -17,10 +16,6 @@ const sorted = entries
 	<ul class="fa-ul flex flex-col gap-1">
 		{sorted.map((i) => {
 			return (
-				<li>
-					<span class="fa-li">
-						<Icon name={i.data.icon} />
-					</span>
 					<a
 						class="link"
 						href={`/${i.id}`}
