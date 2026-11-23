@@ -7,7 +7,7 @@ preserve the site's personal voice rather than rewriting copy incidentally.
 ## Setup and commands
 
 Use pnpm; keep `pnpm-lock.yaml` in sync with intentional dependency changes.
-`devenv.nix` provides Node.js 22 and pnpm. Enter with `devenv shell`, or use
+`devenv.nix` provides Node.js 26 and pnpm. Enter with `devenv shell`, or use
 `just dev`, `just build`, and `just preview`, which enter devenv as needed.
 With the tools already available:
 
@@ -83,3 +83,5 @@ failures from local regressions.
 
 Do not run `just funnel` or `just sync-icons` as validation: they expose the dev
 server publicly or copy assets to a remote host.
+
+

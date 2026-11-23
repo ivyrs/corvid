@@ -1,8 +1,14 @@
-{ pkgs, lib, config, inputs, ... }:
+{
+  pkgs,
+  lib,
+  config,
+  inputs,
+  ...
+}:
 
 {
   packages = [
-    pkgs.nodejs_22
+    pkgs.nodejs_26
     pkgs.pnpm
   ];
 
@@ -34,7 +40,7 @@
       sleep 2
       sudo tailscale funnel --bg 4321
     '';
-    funnel-off.exec = ''sudo tailscale funnel --https=443 off'';
+    funnel-off.exec = "sudo tailscale funnel --https=443 off";
     sync-icons.exec = ''
       rsync -av --include="*/" --include="*.svg" --exclude="*" \
         src/icons/fa-pro/ ivy@lovecomputer:/home/ivy/fa-pro-icons/

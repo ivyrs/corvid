@@ -5,7 +5,3 @@ allowBuilds:
 minimumReleaseAgeExclude:
     - astro-icon@1.2.0
     - "@jsr/ivyrose__feed@0.1.1"
-onlyBuiltDependencies:
-    - "@tailwindcss/oxide"
-    - esbuild
-    - sharp
