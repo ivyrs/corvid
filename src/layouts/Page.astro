@@ -6,29 +6,29 @@ import AuthorCard from "~/components/content/AuthorCard.astro";
 import { site } from "~/site.config";
 
 interface Props {
-  showPageHeader?: boolean;
-  showHeader?: boolean;
-  showFooter?: boolean;
-  title?: string;
-  desc?: string;
-  feedBase?: string;
-  date?: Date;
-  path?: string;
-  microformat?: "entry" | "feed";
-  theme?: Theme;
+	showPageHeader?: boolean;
+	showHeader?: boolean;
+	showFooter?: boolean;
+	title?: string;
+	desc?: string;
+	feedBase?: string;
+	date?: Date;
+	path?: string;
+	microformat?: "entry" | "feed";
+	theme?: Theme;
 }
 
 const {
-  showPageHeader = true,
-  showHeader,
-  showFooter,
-  title,
-  desc,
-  feedBase,
-  date,
-  path,
-  microformat,
-  theme,
+	showPageHeader = true,
+	showHeader,
+	showFooter,
+	title,
+	desc,
+	feedBase,
+	date,
+	path,
+	microformat,
+	theme,
 } = Astro.props;
 
 const colours = themeClasses[theme ?? themeForPath(Astro.url.pathname)];
@@ -36,42 +36,42 @@ const permalink = new URL(Astro.url.pathname, site.url).href;
 ---
 
 <Base
-  title={title}
-  desc={desc}
-  feedBase={feedBase}
-  showHeader={showHeader}
-  showFooter={showFooter}
+	title={title}
+	desc={desc}
+	feedBase={feedBase}
+	showHeader={showHeader}
+	showFooter={showFooter}
 >
-  {showPageHeader && (
-    <PageHead
-      title={title}
-      desc={desc}
-      date={date}
-      path={path}
-      colours={colours}
-      microformat={microformat}
-    />
-  )}
-  <main
-    id="content"
-    tabindex="-1"
-    class:list={[
-      "pl-4 border-l border-dashed",
-      colours.border,
-      colours.links,
-      colours.accent,
-      microformat === "entry" && "h-entry",
-      microformat === "feed" && "h-feed",
-    ]}
-  >
-    {microformat === "entry" && (
-      <>
-        <a class="u-url u-uid" href={permalink} hidden>
-          permalink
-        </a>
-        <AuthorCard authorProperty hidden />
-      </>
-    )}
-    <slot />
-  </main>
+	{showPageHeader && (
+		<PageHead
+			title={title}
+			desc={desc}
+			date={date}
+			path={path}
+			colours={colours}
+			microformat={microformat}
+		/>
+	)}
+	<main
+		id="content"
+		tabindex="-1"
+		class:list={[
+			"page-rule",
+			colours.border,
+			colours.links,
+			colours.accent,
+			microformat === "entry" && "h-entry",
+			microformat === "feed" && "h-feed",
+		]}
+	>
+		{microformat === "entry" && (
+			<>
+				<a class="u-url u-uid" href={permalink} hidden>
+					permalink
+				</a>
+				<AuthorCard authorProperty hidden />
+			</>
+		)}
+		<slot />
+	</main>
 </Base>

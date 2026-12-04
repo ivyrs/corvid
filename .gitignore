@@ -45,3 +45,4 @@ devenv.local.yaml
 content/blog/names-are-changing.mdx
 content/blog/fountain-pen-of-youth.mdx
 /fonts-src/aporetic
+/.wrangler

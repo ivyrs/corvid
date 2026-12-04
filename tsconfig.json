@@ -1,12 +1,24 @@
 {
-	"extends": "astro/tsconfigs/strict",
-	"include": [".astro/types.d.ts", "**/*"],
-	"exclude": ["dist"],
-	"compilerOptions": {
-		"paths": {
-			"~/*": ["./src/*"],
-			"c#*": ["./content/*"],
-			"p#*": ["./public/*"]
-		}
-	}
+  "extends": "astro/tsconfigs/strict",
+  "include": [
+    ".astro/types.d.ts",
+    "**/*",
+    "./worker-configuration.d.ts"
+  ],
+  "exclude": [
+    "dist"
+  ],
+  "compilerOptions": {
+    "paths": {
+      "~/*": [
+        "./src/*"
+      ],
+      "c#*": [
+        "./content/*"
+      ],
+      "p#*": [
+        "./public/*"
+      ]
+    }
+  }
 }

@@ -16,7 +16,12 @@ interface Props {
 const { title, desc, date, path, colours, microformat } = Astro.props;
 ---
 
-<div class:list={["mb-4 pb-2 flex flex-col gap-px page-rule", colours.border]}>
+<div
+	class:list={[
+		"mb-4 flex md:flex-col gap-px page-rule border-double border-bottom",
+		colours.border,
+	]}
+>
 	<div
 		class:list={["flex items-center gap-2", colours.heading, colours.links]}
 	>
@@ -41,4 +46,6 @@ const { title, desc, date, path, colours, microformat } = Astro.props;
 			</div>
 		)}
 	</div>
+
+	<hr class:list={["mt-2 border-dashed", colours.border]} />
 </div>

@@ -4,6 +4,10 @@ allowBuilds:
     "@tailwindcss/oxide": true
     esbuild: true
     sharp: true
+    workerd: true
 minimumReleaseAgeExclude:
     - astro-icon@1.2.0
     - "@jsr/ivyrose__feed@0.1.1"
+    - "@cloudflare/workers-utils@0.61.0"
+    - miniflare@5.20261201.0-beta
+    - wrangler@4.171.0
