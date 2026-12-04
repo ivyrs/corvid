@@ -1,0 +1,6 @@
+# extensionless key files: serve as text so browsers show them instead of downloading
+/ssh
+  Content-Type: text/plain; charset=utf-8
+
+/pgp
+  Content-Type: text/plain; charset=utf-8
