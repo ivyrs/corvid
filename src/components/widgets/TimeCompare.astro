@@ -6,15 +6,11 @@ interface Props {
 const { timezone = "Europe/London" } = Astro.props;
 ---
 
-<div
-	class="flex items-center gap-1 text-base my-2"
-	id="ivy-time"
-	data-timezone={timezone}
->
-	<span id="ivy-time-value">--:--</span>
-	<span class="text-yin-7 dark:text-yin-3">({timezone})</span>
+<span id="ivy-time" data-timezone={timezone}>
+	<span id="ivy-time-value">--:--</span>{" "}
+	<span class="text-(--text-muted)">({timezone})</span>
 	<span id="ivy-time-birthday"></span>
-</div>
+</span>
 
 <script>
 	function formatTime(tz: string) {

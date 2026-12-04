@@ -4,10 +4,64 @@ import Discord from "../widgets/DiscordStatus.astro";
 import Time from "../widgets/TimeCompare.astro";
 import Listen from "../widgets/NowPlaying.astro";
 import { sectionThemes } from "~/lib/sectionThemes";
+import { author, site } from "~/site.config";
+
+const user = "ivy";
+const host = site.title;
+
+// neofetch's colour blocks: a dark row and a light row of the palette
+// (spelled out so tailwind can see every class)
+const palette = [
+	"bg-red-7",
+	"bg-orange-7",
+	"bg-yellow-7",
+	"bg-green-7",
+	"bg-blue-7",
+	"bg-purple-7",
+	"bg-pink-7",
+	"bg-yin-7",
+	"bg-red-3",
+	"bg-orange-3",
+	"bg-yellow-3",
+	"bg-green-3",
+	"bg-blue-3",
+	"bg-purple-3",
+	"bg-pink-3",
+	"bg-yin-3",
+];
 ---
 
 <Block title="/proc/ivy" theme={sectionThemes.status}>
-	<!-- <Discord /> -->
-	<Time />
-	<Listen />
+	<div class="font-mono text-sm">
+		<p class="font-bold text-purple-7 dark:text-purple-2">{`${user}@${host}`}</p>
+		<p aria-hidden="true" class="text-(--text-muted)">
+			{"-".repeat(user.length + host.length + 1)}
+		</p>
+
+		<dl class="mt-1 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1">
+			<dt class="font-bold text-purple-7 dark:text-purple-2">pronouns</dt>
+			<dd>{author.pronouns}</dd>
+
+			<dt class="font-bold text-purple-7 dark:text-purple-2">time</dt>
+			<dd>
+				<Time />
+			</dd>
+
+			<dt class="font-bold text-purple-7 dark:text-purple-2">music</dt>
+			<dd>
+				<Listen />
+			</dd>
+
+			<dt class="font-bold text-purple-7 dark:text-purple-2">discord</dt>
+			<dd>
+				<Discord />
+			</dd>
+		</dl>
+
+		<div aria-hidden="true" class="mt-3 grid w-fit grid-cols-8">
+			{palette.map((colour) => (
+				<span class:list={["h-3 w-6", colour]} />
+			))}
+		</div>
+	</div>
 </Block>

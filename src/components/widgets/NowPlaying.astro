@@ -6,24 +6,24 @@ interface Props {
 const { user = "ivyt" } = Astro.props;
 ---
 
-<div
-	class="text-base my-2"
+<span
+	class="block"
 	id="now-playing"
 	data-user={user}
 	role="status"
 	aria-live="polite"
 	aria-atomic="true"
 >
-	<span id="listening-prefix" class="text-yin-7 dark:text-yin-3">
+	<span id="listening-prefix" class="text-(--text-muted)">
 		loading...
 	</span>
 	<span id="listening-track"></span>
 
 	<br />
 
-	<span id="listening-by" class="text-yin-7 dark:text-yin-3"></span>
+	<span id="listening-by" class="text-(--text-muted)"></span>
 	<span id="listening-artist"></span>
-</div>
+</span>
 
 <script>
 	function setStatus(
