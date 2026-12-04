@@ -2,27 +2,11 @@
 import { footerReminders } from "~/lib/fun";
 import ThemeToggle from "~/components/layout/ThemeToggle.astro";
 import { author } from "~/site.config";
-import { execFileSync } from "node:child_process";
 
 const sourceLink = "https://codeberg.org/ivyrs/corvid";
 
-function getSha(): string {
-	const injectedSha = process.env.GIT_COMMIT_SHA?.trim();
-	if (injectedSha) return injectedSha;
-
-	try {
-		return (
-			execFileSync("git", ["rev-parse", "HEAD"], {
-				encoding: "utf8",
-				stdio: ["ignore", "pipe", "ignore"],
-			}).trim() || "unknown"
-		);
-	} catch {
-		return "unknown";
-	}
-}
-
-const sha = getSha();
+// resolved at build time in astro.config.ts
+const sha = __COMMIT_SHA__;
 const shortSha = sha.slice(0, 7);
 const commitLink =
 	sha === "unknown" ? sourceLink : `${sourceLink}/commit/${sha}`;

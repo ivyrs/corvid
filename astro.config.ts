@@ -14,12 +14,37 @@ import { codeBlockUi, uchuDark } from "./src/lib/shiki";
 import { rehypeCorvidImages } from "./src/lib/rehype-images";
 
 import cloudflare from "@astrojs/cloudflare";
+import { execFileSync } from "node:child_process";
+
+// the footer links the commit a build came from. resolve it here, in node:
+// pages render inside workerd (dev and prerender), where child_process and the
+// build's environment variables aren't available.
+function commitSha() {
+	const injected =
+		process.env.GIT_COMMIT_SHA ?? // forgejo deploy workflow
+		process.env.WORKERS_CI_COMMIT_SHA; // cloudflare workers builds
+	if (injected?.trim()) return injected.trim();
+
+	try {
+		return (
+			execFileSync("git", ["rev-parse", "HEAD"], {
+				encoding: "utf8",
+				stdio: ["ignore", "pipe", "ignore"],
+			}).trim() || "unknown"
+		);
+	} catch {
+		return "unknown";
+	}
+}
 
 export default defineConfig({
 	site: "https://ivyro.se",
 	integrations: [svelte(), mdx(), icon()],
 
 	vite: {
+		define: {
+			__COMMIT_SHA__: JSON.stringify(commitSha()),
+		},
 		plugins: [tailwindcss()],
 		server: {
 			allowedHosts: ["aspen", "alder", "alder.ocelot-perch.ts.net"], // so i can use tailscale magicDNS
