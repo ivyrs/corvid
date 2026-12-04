@@ -31,7 +31,8 @@ const {
 	theme,
 } = Astro.props;
 
-const colours = themeClasses[theme ?? themeForPath(Astro.url.pathname)];
+const sectionTheme = theme ?? themeForPath(Astro.url.pathname);
+const colours = themeClasses[sectionTheme];
 const permalink = new URL(Astro.url.pathname, site.url).href;
 ---
 
@@ -42,28 +43,26 @@ const permalink = new URL(Astro.url.pathname, site.url).href;
 	showHeader={showHeader}
 	showFooter={showFooter}
 >
-	{showPageHeader && (
-		<PageHead
-			title={title}
-			desc={desc}
-			date={date}
-			path={path}
-			colours={colours}
-			microformat={microformat}
-		/>
-	)}
 	<main
 		id="content"
 		tabindex="-1"
 		class:list={[
-			"page-rule",
-			colours.border,
 			colours.links,
 			colours.accent,
 			microformat === "entry" && "h-entry",
 			microformat === "feed" && "h-feed",
 		]}
 	>
+		{showPageHeader && (
+			<PageHead
+				title={title}
+				desc={desc}
+				date={date}
+				path={path}
+				theme={sectionTheme}
+				microformat={microformat}
+			/>
+		)}
 		{microformat === "entry" && (
 			<>
 				<a class="u-url u-uid" href={permalink} hidden>

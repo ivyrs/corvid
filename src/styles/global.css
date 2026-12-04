@@ -1,9 +1,7 @@
 @import url(https://cdn.cache.lol/profiles/icons/omg.lol-icons.css);
 @import "./fonts.css";
 @import "tailwindcss";
-@import "./uchu.css";
-/* colourscheme */
-@plugin "@tailwindcss/typography";
+@import "./uchu.css"; /* colourscheme */
 
 /* dark: now follows the .dark class (set by the theme toggle) instead of prefers-color-scheme */
 @custom-variant dark (&:where(.dark, .dark *));
@@ -25,60 +23,14 @@
 /* 	@apply border-purple-7 dark:border-purple-2 my-4 w-128 border-0 border-t; */
 /* } */
 
-.prose table {
-	@apply my-2 w-fit border-collapse text-base;
-}
-
-.prose thead {
-	@apply border-b-2 border-dashed;
-	border-color: var(--section-accent);
-}
-
-.prose th {
-	@apply py-1 pr-6 text-left font-bold last:pr-0;
-	color: var(--section-accent);
-}
-
-.prose td {
-	@apply border-yin-7 dark:border-yin-3 border-b border-dashed py-1 pr-6 last:pr-0;
-}
-
-.prose tbody tr:last-child td {
-	@apply border-b-0;
-}
-
-.prose blockquote {
-	@apply text-yin dark:text-yang my-4 border-0 p-0 font-normal not-italic;
-}
-
-.prose blockquote p:first-of-type::before,
-.prose blockquote p:last-of-type::after {
-	content: none;
-}
-
-@layer utilities {
-	/* font fix 4 safari */
-	.italic {
-		font-variation-settings: "slnt" -14;
-	}
-
-	.not-italic {
-		font-variation-settings: "slnt" 0;
-	}
-}
-
 abbr {
 	@apply underline-offset-4;
 	text-decoration-color: var(--section-accent);
 }
 
-.prose li::marker,
+.content li::marker,
 summary::marker {
 	color: var(--section-accent);
-}
-
-.prose hr {
-	border-color: var(--section-accent);
 }
 
 /* icon-list layout, matching Font Awesome's fa-ul/fa-li so self-hosted

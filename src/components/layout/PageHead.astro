@@ -1,42 +1,55 @@
 ---
 import DateWithIcon from "~/components/ui/DateWithIcon.astro";
 import Breadcrumbs from "~/components/layout/Breadcrumbs.astro";
-import type { themeClasses, Theme } from "~/lib/sectionThemes";
+import { themeClasses, type Theme } from "~/lib/sectionThemes";
 
 interface Props {
 	title?: string;
 	desc?: string;
 	date?: Date | string;
-	publish?: boolean;
 	path?: string;
-	colours: (typeof themeClasses)[Theme];
+	theme: Theme;
 	microformat?: "entry" | "feed";
 }
 
-const { title, desc, date, path, colours, microformat } = Astro.props;
+const { title, desc, date, path, theme, microformat } = Astro.props;
+const pathname = path ?? Astro.url.pathname;
+const heading = title ?? pathname.split("/").filter(Boolean).pop() ?? "~";
 ---
 
-<div
+<header
 	class:list={[
-		"mb-4 flex md:flex-col gap-px page-rule border-double border-bottom",
-		colours.border,
+		"page-head relative mb-8 overflow-hidden",
+		themeClasses[theme].accent,
 	]}
 >
 	<div
-		class:list={["flex items-center gap-2", colours.heading, colours.links]}
+		data-pixel-field
+		data-hue={theme}
+		data-fps="12"
+		aria-hidden="true"
+		class="absolute inset-0 touch-pan-y bg-yang dark:bg-yin"
 	>
-		<Breadcrumbs
-			title={title}
-			path={path}
-			currentClass={microformat ? "p-name" : undefined}
-		/>
+		<canvas class="block [image-rendering:pixelated]"></canvas>
 	</div>
-	<div class="text-yin-7 dark:text-yin-3">
+
+	<div class="relative mt-20 w-fit max-w-full bg-yang pt-3 pr-6 pb-1 sm:mt-28 sm:pr-10 dark:bg-yin">
+		<Breadcrumbs path={path} />
+		<h1 class="mt-1 text-4xl leading-tight font-bold tracking-tight text-balance break-words text-yin sm:text-5xl dark:text-yang">
+			<span class:list={[microformat && "p-name"]}>{heading}</span>
+		</h1>
 		{desc && (
-			<p class:list={[microformat === "entry" && "p-summary"]}>{desc}</p>
+			<p
+				class:list={[
+					"mt-2 max-w-prose text-lg text-(--text-muted)",
+					microformat === "entry" && "p-summary",
+				]}
+			>
+				{desc}
+			</p>
 		)}
 		{date && (
-			<div class="mt-1 whitespace-nowrap">
+			<div class="mt-3 whitespace-nowrap">
 				<DateWithIcon
 					date={date}
 					dateClass={
@@ -46,6 +59,10 @@ const { title, desc, date, path, colours, microformat } = Astro.props;
 			</div>
 		)}
 	</div>
+</header>
 
-	<hr class:list={["mt-2 border-dashed", colours.border]} />
-</div>
+<script>
+	import { startPixelFields } from "~/lib/pixelField";
+
+	startPixelFields();
+</script>

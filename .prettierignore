@@ -1,0 +1,5 @@
+pnpm-lock.yaml
+
+# personal writing: formatting here is the author's (and prettier mangles
+# MDX tables with JSX comments and whitespace inside <pre>)
+content/

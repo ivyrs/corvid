@@ -83,5 +83,3 @@ failures from local regressions.
 
 Do not run `just funnel` or `just sync-icons` as validation: they expose the dev
 server publicly or copy assets to a remote host.
-
-

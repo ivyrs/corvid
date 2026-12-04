@@ -1,4 +1,5 @@
-@theme {
+/* static: always emit every palette var so scripts (the homepage pixel field) can read them */
+@theme static {
 	/* Disable default colors */
 	--color-amber-*: initial;
 	--color-lime-*: initial;

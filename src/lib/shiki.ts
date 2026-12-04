@@ -28,10 +28,7 @@ export const uchuDark: ThemeRegistration = {
 	tokenColors: [
 		// comments — Catppuccin Overlay 2
 		{
-			scope: [
-				"comment",
-				"punctuation.definition.comment",
-			],
+			scope: ["comment", "punctuation.definition.comment"],
 			settings: {
 				foreground: "oklch(61.01% 0.005 271.34)", // yin-5
 				fontStyle: "italic",
@@ -55,11 +52,7 @@ export const uchuDark: ThemeRegistration = {
 
 		// strings — Catppuccin Green
 		{
-			scope: [
-				"string",
-				"string.quoted",
-				"string.template",
-			],
+			scope: ["string", "string.quoted", "string.template"],
 			settings: {
 				foreground: "oklch(83.74% 0.139 146.57)", // green-3
 			},
@@ -79,11 +72,7 @@ export const uchuDark: ThemeRegistration = {
 
 		// numbers + constants — Catppuccin Peach
 		{
-			scope: [
-				"constant.numeric",
-				"constant.language",
-				"constant.other",
-			],
+			scope: ["constant.numeric", "constant.language", "constant.other"],
 			settings: {
 				foreground: "oklch(83.56% 0.108 56.49)", // orange-3
 			},
@@ -129,10 +118,7 @@ export const uchuDark: ThemeRegistration = {
 		// parameters — Catppuccin Maroon
 		// uchū has no maroon, so use a softer red
 		{
-			scope: [
-				"variable.parameter",
-				"meta.function.parameters variable",
-			],
+			scope: ["variable.parameter", "meta.function.parameters variable"],
 			settings: {
 				foreground: "oklch(88.98% 0.052 3.28)", // red-1
 			},
@@ -157,10 +143,7 @@ export const uchuDark: ThemeRegistration = {
 		// enum variants — Catppuccin Teal
 		// uchū has no teal, use a lighter green
 		{
-			scope: [
-				"constant.other.enum",
-				"variable.other.enummember",
-			],
+			scope: ["constant.other.enum", "variable.other.enummember"],
 			settings: {
 				foreground: "oklch(88.77% 0.096 147.71)", // green-2
 			},
@@ -169,10 +152,7 @@ export const uchuDark: ThemeRegistration = {
 		// macros — Catppuccin Rosewater
 		// closest uchū analogue is pale pink
 		{
-			scope: [
-				"entity.name.function.preprocessor",
-				"meta.preprocessor",
-			],
+			scope: ["entity.name.function.preprocessor", "meta.preprocessor"],
 			settings: {
 				foreground: "oklch(92.14% 0.046 352.31)", // pink-2
 			},
@@ -208,10 +188,7 @@ export const uchuDark: ThemeRegistration = {
 
 		// default variables / identifiers
 		{
-			scope: [
-				"variable",
-				"identifier",
-			],
+			scope: ["variable", "identifier"],
 			settings: {
 				foreground: "oklch(91.87% 0.003 264.54)", // yin-1
 			},

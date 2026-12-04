@@ -1,0 +1,61 @@
+---
+import { site } from "~/site.config";
+---
+
+<header class="hero relative h-104 overflow-hidden sm:h-96">
+	<div
+		data-pixel-field
+		aria-hidden="true"
+		class="absolute inset-0 touch-pan-y bg-yang dark:bg-yin"
+	>
+		<canvas class="block [image-rendering:pixelated]"></canvas>
+	</div>
+
+	<div class="absolute right-0 bottom-0 left-0 bg-yang px-5 pt-4 pb-3 sm:right-auto sm:bottom-6 sm:left-6 sm:px-7 sm:pt-5 sm:pb-4 dark:bg-yin">
+		<h1 class="text-6xl leading-none italic font-bold tracking-tight text-yin sm:text-8xl dark:text-yang">
+			{site.title}
+		</h1>
+		<!-- <p -->
+		<!-- 	aria-hidden="true" -->
+		<!-- 	class="hero-hint mt-3 font-mono text-[0.65rem] tracking-[0.2em] text-green-9 uppercase dark:text-green-3" -->
+		<!-- > -->
+		<!-- 	<span class="hero-hint-hover"> -->
+		<!-- 		move to disturb · click to scatter -->
+		<!-- 	</span> -->
+		<!-- 	<span class="hero-hint-touch"> -->
+		<!-- 		drag to disturb · tap to scatter -->
+		<!-- 	</span> -->
+		<!-- </p> -->
+	</div>
+</header>
+
+<style>
+	.hero-hint-touch {
+		display: none;
+	}
+
+	@media (hover: none) {
+		.hero-hint-hover {
+			display: none;
+		}
+
+		.hero-hint-touch {
+			display: inline;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.hero-hint {
+			display: none;
+		}
+	}
+</style>
+
+<script>
+	import { startPixelField } from "~/lib/pixelField";
+
+	const canvas = document.querySelector<HTMLCanvasElement>(
+		"[data-pixel-field] canvas",
+	);
+	if (canvas) startPixelField(canvas);
+</script>

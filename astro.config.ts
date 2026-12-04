@@ -16,74 +16,74 @@ import { rehypeCorvidImages } from "./src/lib/rehype-images";
 import cloudflare from "@astrojs/cloudflare";
 
 export default defineConfig({
-  site: "https://ivyro.se",
-  integrations: [svelte(), mdx(), icon()],
+	site: "https://ivyro.se",
+	integrations: [svelte(), mdx(), icon()],
 
-  vite: {
-      plugins: [tailwindcss()],
-      server: {
-          allowedHosts: ["aspen", "alder", "alder.ocelot-perch.ts.net"], // so i can use tailscale magicDNS
-          watch: {
-              ignored: ["**/.devenv/**"],
-          },
-      },
+	vite: {
+		plugins: [tailwindcss()],
+		server: {
+			allowedHosts: ["aspen", "alder", "alder.ocelot-perch.ts.net"], // so i can use tailscale magicDNS
+			watch: {
+				ignored: ["**/.devenv/**"],
+			},
+		},
 	},
 
-  trailingSlash: "never",
+	trailingSlash: "never",
 
-  markdown: {
-      processor: unified({
-          remarkRehype: {
-              footnoteLabel: "footnotes",
-              footnoteLabelTagName: "h2",
-              footnoteBackLabel: "Back to reference 1",
-          },
-          rehypePlugins: [
-              rehypeSlug,
-              rehypeCorvidImages,
-              // rehypeFootnoteHr,
-              [
-                  rehypeAutolinkHeadings,
-                  {
-                      behavior: "append",
-                      content: {
-                          type: "element",
-                          tagName: "i",
-                          properties: {
-                              className: ["fa-solid", "fa-link"],
-                              ariaHidden: "true",
-                          },
-                          children: [],
-                      },
-                      headingProperties: {
-                          className: ["anchor", "group"],
-                      },
-                      properties: {
-                          ariaLabel: "Link to this section",
-                          className: [
-                              "ml-3",
-                              "text-base",
-                              "anchor-link",
-                              "opacity-0",
-                              "group-hover:opacity-100",
-                              "focus:opacity-100",
-                              "transition-opacity",
-                              "duration-100",
-                          ],
-                      },
-                  },
-              ],
-          ],
-      }),
-      shikiConfig: {
-          theme: uchuDark,
-          transformers: [codeBlockUi],
-      },
+	markdown: {
+		processor: unified({
+			remarkRehype: {
+				footnoteLabel: "footnotes",
+				footnoteLabelTagName: "h2",
+				footnoteBackLabel: "Back to reference 1",
+			},
+			rehypePlugins: [
+				rehypeSlug,
+				rehypeCorvidImages,
+				// rehypeFootnoteHr,
+				[
+					rehypeAutolinkHeadings,
+					{
+						behavior: "append",
+						content: {
+							type: "element",
+							tagName: "i",
+							properties: {
+								className: ["fa-solid", "fa-link"],
+								ariaHidden: "true",
+							},
+							children: [],
+						},
+						headingProperties: {
+							className: ["anchor", "group"],
+						},
+						properties: {
+							ariaLabel: "Link to this section",
+							className: [
+								"ml-3",
+								"text-base",
+								"anchor-link",
+								"opacity-0",
+								"group-hover:opacity-100",
+								"focus:opacity-100",
+								"transition-opacity",
+								"duration-100",
+							],
+						},
+					},
+				],
+			],
+		}),
+		shikiConfig: {
+			theme: uchuDark,
+			transformers: [codeBlockUi],
+		},
 	},
 
-  experimental: {
-      contentIntellisense: true,
+	experimental: {
+		contentIntellisense: true,
 	},
 
-  adapter: cloudflare(),
+	adapter: cloudflare(),
 });

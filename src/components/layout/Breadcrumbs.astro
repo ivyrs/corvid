@@ -1,55 +1,32 @@
 ---
 interface Props {
-	title?: string;
 	path?: string;
-	currentClass?: string;
 }
 
-const { title, path, currentClass } = Astro.props;
+const { path } = Astro.props;
 const pathname = path ?? Astro.url.pathname;
 const paths = pathname.split("/").filter(Boolean);
 
+// ancestors only: the current page is the heading that follows
 const breadcrumbs = [
 	{ label: "$HOME", href: "/" },
-	...paths.map((segment, i) => ({
-		label: i === paths.length - 1 && title ? title : segment,
+	...paths.slice(0, -1).map((segment, i) => ({
+		label: segment,
 		href: "/" + paths.slice(0, i + 1).join("/"),
 	})),
 ];
 ---
 
-<nav aria-label="Breadcrumbs" class="min-w-0">
+<nav aria-label="Breadcrumbs" class="min-w-0 font-mono text-sm">
 	<ol class="flex min-w-0 flex-wrap">
-		{breadcrumbs.map((crumb, i) => (
-			<li
-				class:list={[
-					"min-w-0",
-					i === breadcrumbs.length - 1 && "break-words",
-				]}
-			>
-				{i < breadcrumbs.length - 1 ? (
-					<>
-						<a
-							class="text-[var(--section-accent)]"
-							href={crumb.href}
-						>
-							{crumb.label}
-						</a>
-						<span class="text-yin-7 dark:text-yin-3">/</span>
-					</>
-				) : (
-					<h1 class="text-lg font-bold">
-						<span
-							aria-current="page"
-							class:list={[
-								"text-yin dark:text-yang",
-								currentClass,
-							]}
-						>
-							{crumb.label}
-						</span>
-					</h1>
-				)}
+		{breadcrumbs.map((crumb) => (
+			<li class="min-w-0">
+				<a class="text-(--section-accent)" href={crumb.href}>
+					{crumb.label}
+				</a>
+				<span aria-hidden="true" class="text-(--text-muted)">
+					/
+				</span>
 			</li>
 		))}
 	</ol>

@@ -5,6 +5,8 @@ import Prose from "~/components/ui/Prose.astro";
 import Quote from "~/components/ui/Quote.astro";
 import BlogTags from "~/components/content/BlogTags.astro";
 import TOC from "~/components/ui/TableOfContents.astro";
+import Box from "~/components/ui/Box.astro";
+import DateWithIcon from "~/components/ui/DateWithIcon.astro";
 
 import { getBlogPosts } from "~/lib/content";
 import { sectionThemes } from "~/lib/sectionThemes";
@@ -25,37 +27,56 @@ const { post } = Astro.props;
 const { Content, headings } = await render(post);
 const d = post.data;
 const hasSideNotes = post.body?.includes("<SideNote") ?? false;
+// same filter TableOfContents uses; with a TOC column, date and tags move into it
+const tocHeadings = headings.filter(
+	(h) => h.depth >= 2 && h.slug != "footnote-label",
+);
+const hasToc = tocHeadings.length > 1;
 ---
 
 <Page
 	title={d.title}
 	desc={d.desc}
-	date={d.date}
+	date={hasToc ? undefined : d.date}
 	theme={sectionThemes.blog}
 	microformat="entry"
 >
-	<div class="e-content">
-		{d.cw && (
-			<p class="my-2 text-yin-7 dark:text-yin-3 flex gap-2">
-				<Icon name="fa-solid fa-burst" />
-				<span>cw: {d.cw}</span>
-			</p>
+	<section class="lg:grid lg:grid-cols-[minmax(0,65ch)_16rem] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-12">
+		{hasToc && (
+			<Box
+				theme={sectionThemes.blog}
+				xstyle="mb-4 lg:col-start-2 lg:row-start-1 lg:mb-2"
+			>
+				<DateWithIcon date={d.date} dateClass="dt-published" />
+				{d.tags && <BlogTags tags={d.tags} />}
+			</Box>
 		)}
 
-		<section class="lg:grid lg:grid-cols-[minmax(0,65ch)_16rem] lg:gap-12 lg:items-start">
+		<div class="e-content lg:col-start-1 lg:row-span-2 lg:row-start-1">
+			{d.cw && (
+				<p class="my-2 flex gap-2 text-yin-7 dark:text-yin-3">
+					<Icon name="fa-solid fa-burst" />
+					<span>cw: {d.cw}</span>
+				</p>
+			)}
+
 			<Prose
-				class={`!prose-headings:mt-12 !prose-headings:mb-8 ${hasSideNotes ? "lg:pr-[19rem]" : ""}`}
+				class={`[&_:is(h2,h3,h4,h5,h6)]:mt-12! [&_:is(h2,h3,h4,h5,h6)]:mb-3! ${hasSideNotes ? "lg:pr-[19rem]" : ""}`}
 			>
 				<Content components={{ blockquote: Quote }} />
 			</Prose>
+		</div>
 
-			{headings.length > 1 && (
-				<TOC headings={headings} theme={sectionThemes.blog} />
-			)}
-		</section>
-	</div>
+		{hasToc && (
+			<TOC
+				headings={headings}
+				theme={sectionThemes.blog}
+				xstyle="lg:sticky lg:top-8 lg:col-start-2 lg:row-start-2"
+			/>
+		)}
+	</section>
 
 	<p>{"/ \\ / \\ / \\ / \\"}</p>
 
-	{d.tags && <BlogTags tags={d.tags} />}
+	{!hasToc && d.tags && <BlogTags tags={d.tags} />}
 </Page>

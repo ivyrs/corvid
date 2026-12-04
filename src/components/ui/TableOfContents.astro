@@ -16,7 +16,11 @@ const head = headings.filter((h) => h.depth >= 2 && h.slug != "footnote-label");
 ---
 
 {head.length > 1 && (
-	<Box title="table of contents" xstyle={xstyle + " my-2"} theme={theme}>
+	<Box
+		title="table of contents"
+		xstyle={[xstyle, "my-2"].filter(Boolean).join(" ")}
+		theme={theme}
+	>
 		<ul>
 			{head.map((i) => (
 				<li>

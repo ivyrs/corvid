@@ -116,8 +116,8 @@ const { class: className } = Astro.props;
 		border-collapse: collapse;
 		margin-block: 0.75rem;
 		width: fit-content;
-		min-width: 33rem;
-		margin: 0;
+		min-width: min(33rem, 100%);
+		max-width: 100%;
 	}
 
 	.content :where(th) {
@@ -130,10 +130,17 @@ const { class: className } = Astro.props;
 	.content :where(td) {
 		padding: 0.15rem 1rem 0.15rem 0;
 		vertical-align: top;
+		overflow-wrap: anywhere;
 	}
 
 	.content :where(th:first-child, td:first-child) {
-		width: 15rem;
+		width: 40%;
+	}
+
+	@media (width >= 40rem) {
+		.content :where(th:first-child, td:first-child) {
+			width: 15rem;
+		}
 	}
 
 	.content :where(th:last-child, td:last-child) {

@@ -19,13 +19,7 @@ const [latest, ...older] = await Promise.all(
 );
 ---
 
-<Page
-	title="now"
-	desc="what i'm focused on"
-	theme={theme}
-	feedBase="/now/feed"
-	microformat="feed"
->
+<Page title="now" theme={theme} feedBase="/now/feed" microformat="feed">
 	{latest && (
 		<article id={latest.post.id} class="h-entry mb-4">
 			<a class="u-url u-uid" href={`/now#${latest.post.id}`} hidden>

@@ -1,6 +1,7 @@
 ---
 import Base from "~/layouts/Base.astro";
 
+import Hero from "~/components/homepage/Hero.astro";
 import About from "~/components/homepage/About.astro";
 import Status from "~/components/homepage/Status.astro";
 import Blog from "~/components/homepage/Blog.astro";
@@ -11,10 +12,9 @@ import Etc from "~/components/homepage/Etc.astro";
 
 <Base showHeader={false}>
 	<main id="content" class="flex" tabindex="-1">
-		<h1 class="sr-only">ivyro.se</h1>
 		<div class="grid w-full grid-cols-1 md:grid-cols-6 gap-y-8 md:gap-x-8">
-			<div class="md:col-span-4">
-				<p>ivyro.se</p>
+			<div class="md:col-span-6">
+				<Hero />
 			</div>
 			<!-- intro / about -->
 			<div class="md:col-span-4 md:row-span-2">

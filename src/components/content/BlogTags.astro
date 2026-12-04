@@ -6,7 +6,7 @@ interface Props {
 const { tags, base = "/blog/tags" } = Astro.props;
 ---
 
-<div class="flex gap-2 mt-2 text-sm">
+<div class="mt-2 flex flex-wrap gap-x-2 text-sm">
 	{tags.map((i) => {
 		return (
 			<span class="text-[var(--section-accent)]">
