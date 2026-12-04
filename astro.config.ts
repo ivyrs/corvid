@@ -56,6 +56,17 @@ export default defineConfig({
 
 	trailingSlash: "never",
 
+	// short links. 302 rather than astro's default 301: browsers cache 301s
+	// forever, and these targets may move
+	redirects: {
+		"/flake": { status: 302, destination: "https://github.com/ivyrs/nix" },
+		"/keyboard": {
+			status: 302,
+			destination:
+				"https://configure.zsa.io/moonlander/layouts/gm9Qe/latest/0",
+		},
+	},
+
 	markdown: {
 		processor: unified({
 			remarkRehype: {
