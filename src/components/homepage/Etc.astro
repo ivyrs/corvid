@@ -1,7 +1,83 @@
 ---
 import Block from "./Block.astro";
+import Icon from "~/components/ui/Icon.astro";
 
-const links = [{ href: "https://ivy.rs", text: "my links" }];
+interface Place {
+	service: string;
+	handle: string;
+	href: string;
+	icon: string;
+	// profile links that point back here, for fediverse/IndieWeb verification
+	me?: boolean;
+}
+
+const places: Place[] = [
+	{
+		service: "mastodon",
+		handle: "@ivy@ivy.rs",
+		href: "https://fedi.ivy.rs/@ivy",
+		icon: "fa-brands fa-mastodon",
+		me: true,
+	},
+	{
+		service: "atproto",
+		handle: "@ivyro.se",
+		href: "https://bsky.app/profile/ivyro.se",
+		icon: "fa-brands fa-bluesky",
+		me: true,
+	},
+	{
+		service: "email",
+		handle: "ivy@ivy.rs",
+		href: "mailto:ivy@ivy.rs",
+		icon: "fa-solid fa-envelope",
+	},
+	{
+		service: "signal",
+		handle: "@ivyrs.78",
+		href: "/signal",
+		icon: "fa-brands fa-signal-messenger",
+	},
+	{
+		service: "codeberg",
+		handle: "ivyrs",
+		href: "https://codeberg.org/ivyrs",
+		icon: "fa-brands fa-codeberg",
+		me: true,
+	},
+	{
+		service: "github",
+		handle: "ivyrs",
+		href: "https://github.com/ivyrs",
+		icon: "fa-brands fa-github",
+		me: true,
+	},
+];
+
+const links = [
+	{ href: "/contact", text: "/contact" },
+	{ href: "https://ivy.rs", text: "all my links" },
+];
 ---
 
-<Block title="ivy in other places" links={links} />
+<Block title="ivy in other places" theme="pink" links={links}>
+	<ul class="grid grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1.5">
+		{places.map(({ service, handle, href, icon, me }) => (
+			<li class="col-span-3 grid grid-cols-subgrid items-center">
+				<Icon
+					name={icon}
+					class="text-(--section-accent)"
+					aria-hidden="true"
+				/>
+				<span class="text-(--text-muted)">{service}</span>
+				<a
+					href={href}
+					rel={me ? "me" : undefined}
+					class="link min-w-0 font-mono text-sm break-words"
+				>
+					{handle}
+				</a>
+			</li>
+		))}
+	</ul>
+</Block>
