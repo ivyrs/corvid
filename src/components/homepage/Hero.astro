@@ -52,10 +52,7 @@ import { site } from "~/site.config";
 </style>
 
 <script>
-	import { startPixelField } from "~/lib/pixelField";
+	import { startPixelFields } from "~/lib/pixelField";
 
-	const canvas = document.querySelector<HTMLCanvasElement>(
-		"[data-pixel-field] canvas",
-	);
-	if (canvas) startPixelField(canvas);
+	startPixelFields();
 </script>
