@@ -2,7 +2,7 @@
 import { site } from "~/site.config";
 ---
 
-<header class="hero relative h-104 overflow-hidden sm:h-96">
+<header class="hero relative overflow-hidden">
 	<div
 		data-pixel-field
 		aria-hidden="true"
@@ -11,7 +11,7 @@ import { site } from "~/site.config";
 		<canvas class="block [image-rendering:pixelated]"></canvas>
 	</div>
 
-	<div class="absolute right-0 bottom-0 left-0 bg-yang px-5 pt-4 pb-3 sm:right-auto sm:bottom-6 sm:left-6 sm:px-7 sm:pt-5 sm:pb-4 dark:bg-yin">
+	<div class="relative mt-16 bg-yang px-5 pt-4 pb-3 sm:mt-20 sm:mb-6 sm:ml-6 sm:w-fit sm:px-7 sm:pt-5 sm:pb-4 dark:bg-yin">
 		<h1 class="text-6xl leading-none italic font-bold tracking-tight text-yin sm:text-8xl dark:text-yang">
 			{site.title}
 		</h1>
