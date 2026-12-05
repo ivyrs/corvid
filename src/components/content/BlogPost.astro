@@ -4,6 +4,7 @@ import BlogTags from "./BlogTags.astro";
 import Date from "~/components/ui/Date.astro";
 import { themeClasses, type Theme } from "~/lib/sectionThemes";
 import AuthorCard from "./AuthorCard.astro";
+import Icon from "~/components/ui/Icon.astro";
 import { type CollectionEntry } from "astro:content";
 
 interface Props {
@@ -17,20 +18,27 @@ const data = i.data;
 
 <li class="h-entry">
 	<Item theme="yin">
-		<a
-			href={`/blog/${i.id}`}
-			class:list={[
-				"p-name u-url u-uid",
-				theme
-					? [
-							"underline decoration-dashed underline-offset-4",
-							themeClasses[theme].heading,
-						]
-					: "link",
-			]}
-		>
-			{data.title}
-		</a>
+		<div class="flex items-center gap-2">
+			<Icon
+				name={data.icon}
+				class="shrink-0 text-(--section-accent)"
+				aria-hidden="true"
+			/>
+			<a
+				href={`/blog/${i.id}`}
+				class:list={[
+					"p-name u-url u-uid",
+					theme
+						? [
+								"underline decoration-dashed underline-offset-4",
+								themeClasses[theme].heading,
+							]
+						: "link",
+				]}
+			>
+				{data.title}
+			</a>
+		</div>
 
 		<div class="text-yin-7 dark:text-yin-3">
 			<Date date={data.date} class="dt-published" />
