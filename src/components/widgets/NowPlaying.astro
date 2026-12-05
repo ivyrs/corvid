@@ -1,113 +1,31 @@
 ---
+import type { Listening } from "~/lib/status/music";
+
 interface Props {
-	user?: string;
+	listening: Listening | null;
 }
 
-const { user = "ivyt" } = Astro.props;
+const { listening } = Astro.props;
+const listen = listening?.playing ?? listening?.recent[0];
+const prefix = listening?.playing ? "listening to" : "last listened to";
 ---
 
 <span
 	class="block"
-	id="now-playing"
-	data-user={user}
+	data-live="music"
 	role="status"
 	aria-live="polite"
 	aria-atomic="true"
 >
-	<span id="listening-prefix" class="text-(--text-muted)">
-		loading...
-	</span>
-	<span id="listening-track"></span>
-
-	<br />
-
-	<span id="listening-by" class="text-(--text-muted)"></span>
-	<span id="listening-artist"></span>
+	{listen ? (
+		<>
+			<span class="text-(--text-muted)">{prefix}</span> {listen.track}
+			<br />
+			<span class="text-(--text-muted)">by</span> {listen.artist}
+		</>
+	) : (
+		<span class="text-(--text-muted)">
+			{listening ? "no recent listens" : "couldn't load listening status"}
+		</span>
+	)}
 </span>
-
-<script>
-	function setStatus(
-		container: HTMLElement,
-		elements: HTMLElement[],
-		values: string[],
-	) {
-		const key = values.join("\0");
-		if (container.dataset.value === key) return;
-		container.dataset.value = key;
-		elements.forEach((element, index) => {
-			element.textContent = values[index];
-		});
-	}
-
-	async function fetchStatus(
-		container: HTMLElement,
-		user: string,
-		prefix: HTMLElement,
-		track: HTMLElement,
-		by: HTMLElement,
-		artist: HTMLElement,
-	) {
-		try {
-			const playingRes = await fetch(
-				`https://api.listenbrainz.org/1/user/${user}/playing-now`,
-			);
-			const playingData = await playingRes.json();
-			const nowListen = playingData.payload?.listens?.[0];
-
-			if (nowListen) {
-				const { track_name, artist_name } = nowListen.track_metadata;
-
-				setStatus(
-					container,
-					[prefix, track, by, artist],
-					["listening to ", track_name, "by ", artist_name],
-				);
-
-				return;
-			}
-
-			const recentRes = await fetch(
-				`https://api.listenbrainz.org/1/user/${user}/listens?count=1`,
-			);
-			const recentData = await recentRes.json();
-			const lastListen = recentData.payload?.listens?.[0];
-
-			if (lastListen) {
-				const { track_name, artist_name } = lastListen.track_metadata;
-
-				setStatus(
-					container,
-					[prefix, track, by, artist],
-					["last listened to ", track_name, "by ", artist_name],
-				);
-			} else {
-				setStatus(
-					container,
-					[prefix, track, by, artist],
-					["no recent listens", "", "", ""],
-				);
-			}
-		} catch {
-			setStatus(
-				container,
-				[prefix, track, by, artist],
-				["couldn't load listening status", "", "", ""],
-			);
-		}
-	}
-
-	const container = document.getElementById("now-playing");
-	const prefix = document.getElementById("listening-prefix");
-	const track = document.getElementById("listening-track");
-	const by = document.getElementById("listening-by");
-	const artist = document.getElementById("listening-artist");
-	const user = container?.dataset.user;
-
-	if (container && prefix && track && by && artist && user) {
-		const update = () =>
-			fetchStatus(container, user, prefix, track, by, artist);
-
-		update();
-		setInterval(update, 60_000);
-	}
-</script>

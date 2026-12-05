@@ -3,8 +3,17 @@ import Block from "./Block.astro";
 import Discord from "../widgets/DiscordStatus.astro";
 import Time from "../widgets/TimeCompare.astro";
 import Listen from "../widgets/NowPlaying.astro";
+import LiveRefresh from "../widgets/LiveRefresh.astro";
 import { sectionThemes } from "~/lib/sectionThemes";
 import { author, site } from "~/site.config";
+import type { Discord as DiscordData, Listening } from "~/lib/status";
+
+interface Props {
+	discord: DiscordData | null;
+	listening: Listening | null;
+}
+
+const { discord, listening } = Astro.props;
 
 const user = "ivy";
 const host = site.title;
@@ -49,12 +58,12 @@ const palette = [
 
 			<dt class="font-bold text-purple-7 dark:text-purple-2">music</dt>
 			<dd>
-				<Listen />
+				<Listen listening={listening} />
 			</dd>
 
 			<dt class="font-bold text-purple-7 dark:text-purple-2">discord</dt>
 			<dd>
-				<Discord />
+				<Discord discord={discord} />
 			</dd>
 		</dl>
 
@@ -64,4 +73,5 @@ const palette = [
 			))}
 		</div>
 	</div>
+	<LiveRefresh />
 </Block>

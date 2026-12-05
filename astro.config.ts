@@ -1,5 +1,5 @@
 // @ts-check
-import { defineConfig } from "astro/config";
+import { defineConfig, envField } from "astro/config";
 
 import tailwindcss from "@tailwindcss/vite";
 import svelte from "@astrojs/svelte";
@@ -41,9 +41,27 @@ export default defineConfig({
 	site: "https://ivyro.se",
 	integrations: [svelte(), mdx(), icon()],
 
+	// pages prerender by default. routes with live data (the homepage, /status)
+	// opt out with `export const prerender = false` and render on the worker
+	output: "static",
+
+	env: {
+		schema: {
+			// optional: lifts github's 60 requests/hour unauthenticated limit for
+			// the commit list. a fine-grained token with no permissions is enough.
+			// `wrangler secret put GITHUB_TOKEN`, or .dev.vars locally
+			GITHUB_TOKEN: envField.string({
+				context: "server",
+				access: "secret",
+				optional: true,
+			}),
+		},
+	},
+
 	vite: {
 		define: {
 			__COMMIT_SHA__: JSON.stringify(commitSha()),
+			__BUILD_TIME__: JSON.stringify(new Date().toISOString()),
 		},
 		plugins: [tailwindcss()],
 		server: {

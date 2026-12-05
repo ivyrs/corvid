@@ -1,41 +1,25 @@
 ---
+import { clockTime, isBirthday, IVY_TIMEZONE } from "~/lib/status/format";
+
 interface Props {
 	timezone?: string;
 }
 
-const { timezone = "Europe/London" } = Astro.props;
+const { timezone = IVY_TIMEZONE } = Astro.props;
+const birthday = " 🎂 it's my birthday!";
 ---
 
 <span id="ivy-time" data-timezone={timezone}>
-	<span id="ivy-time-value">--:--</span>{" "}
+	<span id="ivy-time-value">{clockTime(timezone)}</span>{" "}
 	<span class="text-(--text-muted)">({timezone})</span>
-	<span id="ivy-time-birthday"></span>
+	<span id="ivy-time-birthday">{isBirthday(timezone) ? birthday : ""}</span>
 </span>
 
 <script>
-	function formatTime(tz: string) {
-		return new Date().toLocaleTimeString("en-GB", {
-			timeZone: tz,
-			hour: "2-digit",
-			minute: "2-digit",
-		});
-	}
-
-	function isBirthday(tz: string): boolean {
-		const parts = new Intl.DateTimeFormat("en-GB", {
-			timeZone: tz,
-			month: "2-digit",
-			day: "2-digit",
-		}).formatToParts(new Date());
-
-		const month = parts.find((p) => p.type === "month")?.value;
-		const day = parts.find((p) => p.type === "day")?.value;
-
-		return month === "10" && day === "16";
-	}
+	import { clockTime, isBirthday } from "~/lib/status/format";
 
 	function tick(timezone: string, time: HTMLElement, birthday: HTMLElement) {
-		time.textContent = formatTime(timezone);
+		time.textContent = clockTime(timezone);
 		birthday.textContent = isBirthday(timezone)
 			? " 🎂 it's my birthday!"
 			: "";

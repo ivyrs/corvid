@@ -1,0 +1,17 @@
+---
+// the homepage's [data-live] widgets, rendered bare for LiveRefresh to fetch
+// once a minute and swap in whatever changed. not a page of its own
+import Discord from "~/components/widgets/DiscordStatus.astro";
+import NowPlaying from "~/components/widgets/NowPlaying.astro";
+import { getHomeStatus } from "~/lib/status";
+
+export const prerender = false;
+export const partial = true;
+
+const { discord, listening } = await getHomeStatus();
+
+Astro.response.headers.set("X-Robots-Tag", "noindex");
+---
+
+<Discord discord={discord} />
+<NowPlaying listening={listening} />

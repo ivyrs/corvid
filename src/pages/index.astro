@@ -9,6 +9,13 @@ import Now from "~/components/homepage/Now.astro";
 import OtherSites from "~/components/homepage/OtherSites.astro";
 import Etc from "~/components/homepage/Etc.astro";
 import NeatPet from "~/components/homepage/NeatPet.astro";
+import { getHomeStatus } from "~/lib/status";
+
+// rendered per request on the worker, so /proc/ivy arrives with live data
+// (and LiveRefresh keeps it current after that)
+export const prerender = false;
+
+const { discord, listening } = await getHomeStatus();
 ---
 
 <Base showHeader={false}>
@@ -24,7 +31,7 @@ import NeatPet from "~/components/homepage/NeatPet.astro";
 
 			<!-- state -->
 			<div class="md:col-span-2">
-				<Status />
+				<Status discord={discord} listening={listening} />
 			</div>
 
 			<!-- now -->

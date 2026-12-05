@@ -1,0 +1,44 @@
+---
+// keeps every [data-live] element on the page current: once a minute (and on
+// returning to the tab) it fetches /status/live, which renders the same
+// widgets, and swaps in whichever ones changed
+---
+
+<script>
+	const ENDPOINT = "/status/live";
+	const INTERVAL = 60_000;
+	let last = Date.now();
+
+	async function refresh() {
+		const targets = document.querySelectorAll<HTMLElement>("[data-live]");
+		if (!targets.length || document.hidden) return;
+		last = Date.now();
+
+		try {
+			const res = await fetch(ENDPOINT);
+			if (!res.ok) return;
+			const fresh = new DOMParser().parseFromString(
+				await res.text(),
+				"text/html",
+			);
+			for (const target of targets) {
+				// swapping the markup would drop keyboard focus; catch it next time
+				if (target.contains(document.activeElement)) continue;
+				const next = fresh.querySelector(
+					`[data-live="${target.dataset.live}"]`,
+				);
+				// only touch what changed, so screen readers announce real updates
+				if (next && next.innerHTML !== target.innerHTML) {
+					target.innerHTML = next.innerHTML;
+				}
+			}
+		} catch {
+			// keep what's on screen; the next tick will try again
+		}
+	}
+
+	setInterval(refresh, INTERVAL);
+	document.addEventListener("visibilitychange", () => {
+		if (!document.hidden && Date.now() - last > INTERVAL / 4) refresh();
+	});
+</script>
