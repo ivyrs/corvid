@@ -6,8 +6,7 @@ interface Props {
 const { userId = "295975431058751498" } = Astro.props;
 ---
 
-<div
-	class="inline-flex items-center gap-2 text-base"
+<span
 	id="discord-status"
 	data-user-id={userId}
 	role="status"
@@ -16,12 +15,10 @@ const { userId = "295975431058751498" } = Astro.props;
 >
 	<span
 		id="discord-status-dot"
-		class="inline-flex size-2.5 rounded-full bg-yin-5"
+		class="mr-1.5 inline-block size-2.5 rounded-full bg-yin-5 align-middle"
 	></span>
-	<span id="discord-status-text" class="">
-		loading...
-	</span>
-</div>
+	<span id="discord-status-text">loading...</span>
+</span>
 
 <script>
 	const STATUS_CLASSES: Record<string, string> = {
@@ -41,7 +38,7 @@ const { userId = "295975431058751498" } = Astro.props;
 
 	function setStatusColour(status: string, dot: HTMLElement) {
 		const cls = STATUS_CLASSES[status] ?? STATUS_CLASSES.offline;
-		dot.className = `inline-flex size-2.5 rounded-full ${cls}`;
+		dot.className = `mr-1.5 inline-block size-2.5 rounded-full align-middle ${cls}`;
 	}
 
 	function setStatusText(text: HTMLElement, value: string) {
@@ -78,7 +75,7 @@ const { userId = "295975431058751498" } = Astro.props;
 					img.src = `https://cdn.discordapp.com/emojis/${custom.emoji.id}.png`;
 					img.alt = custom.emoji.name ?? "";
 					img.className =
-						"inline-block size-6 align-text-bottom mr-2";
+						"mr-1.5 inline-block size-[1.25em] align-text-bottom";
 					text.appendChild(img);
 				} else if (custom.emoji?.name) {
 					text.appendChild(
