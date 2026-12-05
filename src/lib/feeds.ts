@@ -2,13 +2,7 @@ import { feedResponse, type Feed, type FeedFormat } from "@ivyrose/feed";
 import MarkdownIt from "markdown-it";
 import sanitizeHtml from "sanitize-html";
 
-import {
-	getBlogPosts,
-	getAllTags,
-	getNotes,
-	contentTitle,
-	contentUrl,
-} from "~/lib/content";
+import { getBlogPosts, getAllTags } from "~/lib/content";
 import { getNowPosts } from "~/lib/now";
 import { author, site } from "~/site.config";
 
@@ -106,51 +100,4 @@ export async function nowFeedResponse(format: FeedFormat): Promise<Response> {
 
 export async function getTagFeedStaticPaths() {
 	return (await getAllTags()).map((tag) => ({ params: { tag } }));
-}
-
-export async function notesFeedResponse(
-	format: FeedFormat,
-	tag?: string,
-): Promise<Response> {
-	const notes = await getNotes(tag);
-	const homePath = tag ? `/notes/tags/${encodeURIComponent(tag)}` : "/notes";
-	const datedNotes = notes.filter(
-		(note) => note.data.created || note.data.updated,
-	);
-	const feed: Feed = {
-		// A stable timestamp lets the feed library serialize an empty collection.
-		updated: datedNotes.length ? undefined : new Date(0),
-		description: tag
-			? `notes tagged ${tag} from ${site.title}`
-			: `notes from ${site.title}`,
-		id: absoluteUrl(homePath),
-		title: tag
-			? `${site.title} - notes tagged ${tag}`
-			: `${site.title} - notes`,
-		homePageUrl: absoluteUrl(homePath),
-		authors: [feedAuthor()],
-		items: datedNotes.map((note) => ({
-			id: absoluteUrl(contentUrl(note)),
-			url: absoluteUrl(contentUrl(note)),
-			title: contentTitle(note),
-			summary: note.data.desc,
-			content: {
-				type: "html",
-				value: renderContent(note.body ?? ""),
-			},
-			datePublished: note.data.created,
-			dateModified: note.data.updated,
-			tags: note.data.tags,
-		})),
-	};
-	return feedResponse(feed, {
-		format,
-		feedUrl: absoluteUrl(
-			`${tag ? homePath : "/notes/feed"}.${formatExtension(format)}`,
-		),
-	});
-}
-
-export async function getNoteTagFeedStaticPaths() {
-	return (await getAllTags("notes")).map((tag) => ({ params: { tag } }));
 }

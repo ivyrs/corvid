@@ -40,14 +40,6 @@ const pageSchema = baseSchema.extend({
 	theme: theme.optional(),
 });
 
-const noteSchema = baseSchema.extend({
-	created: z.coerce.date().optional(),
-	updated: z.coerce.date().optional(),
-	aliases: z.array(z.string()).default([]),
-	status: z.enum(["seedling", "growing", "evergreen"]).default("seedling"),
-	publish: z.boolean().default(true),
-});
-
 const nowSchema = z.object({
 	date: z.coerce.date(),
 	// author: z.string(),
@@ -69,14 +61,6 @@ const pages = defineCollection({
 	schema: pageSchema,
 });
 
-const notes = defineCollection({
-	loader: glob({
-		pattern,
-		base: content + "notes",
-	}),
-	schema: noteSchema,
-});
-
 const now = defineCollection({
 	loader: glob({
 		pattern: ["*.md", "*.mdx"],
@@ -88,6 +72,5 @@ const now = defineCollection({
 export const collections = {
 	blog,
 	pages,
-	notes,
 	now,
 };

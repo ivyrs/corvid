@@ -31,13 +31,14 @@ With the tools already available:
 - `src/lib/` — content queries, feeds, metadata, themes, Markdown image
   processing, and syntax highlighting.
 - `src/content.config.ts` — collection loaders and frontmatter schemas.
-- `content/` — MD/MDX blog posts, now updates, pages, and notes (when present).
-  `content/index.mdx` and `content/links.mdx` are also used by routes.
+- `content/` — MD/MDX blog posts, now updates, and pages.
+  `content/index.mdx` is also used by the homepage.
 - `src/site.config.ts` — author/site metadata; `astro.config.ts` — site URL,
   integrations, and Markdown pipeline. Keep URL changes consistent across both.
 - `src/styles/` — global styles, fonts, and the uchu palette.
 - `src/assets/` — imported assets; `public/` — files served as-is.
-- `src/data/` — site data and neofetch fixtures.
+- `src/data/` — site data (including `places.ts`, the contact/profile list) and
+  neofetch fixtures.
 
 Import aliases from `tsconfig.json`: `~/` → `src/`, `c#` → `content/`,
 `p#` → `public/`. Match nearby code and let the configured Prettier plugins
@@ -48,14 +49,13 @@ accent variables.
 ## Content and routing invariants
 
 Read `src/content.config.ts` before changing frontmatter. Blog entries require
-`title` and `date`, and default to `publish: false`; notes default to published.
+`title` and `date`, and default to `publish: false`.
 Development includes drafts, but production queries filter unpublished blog
-posts and notes. Reuse `src/lib/content.ts` helpers so listings, related content,
+posts. Reuse `src/lib/content.ts` helpers so listings, related content,
 tags, routes, and feeds agree about visibility and URLs.
 
-Pages map to root URLs, blog entries to `/blog/<id>`, and notes to
-`/notes/<id>`. Bare `related` IDs refer to pages; other collections use prefixes
-such as `blog/im-back` or `notes/gardening`. Preserve existing slugs and the
+Pages map to root URLs and blog entries to `/blog/<id>`. Bare `related` IDs
+refer to pages; blog posts use a prefix such as `blog/im-back`. Preserve existing slugs and the
 `trailingSlash: "never"` policy unless a URL change is explicitly intended.
 Feed rendering lives in `src/lib/feeds.ts`; retain its HTML sanitization.
 
