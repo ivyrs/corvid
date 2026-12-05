@@ -3,6 +3,7 @@ import Block from "./Block.astro";
 import others from "~/data/others.json";
 import Buttons from "../fun/Buttons.astro";
 import Webrings from "../fun/Webrings.astro";
+import MyButton from "../fun/MyButton.astro";
 import { sectionThemes } from "~/lib/sectionThemes";
 ---
 
@@ -15,4 +16,5 @@ import { sectionThemes } from "~/lib/sectionThemes";
 	<div class="h-4"></div>
 	<Buttons buttons={others.decor} />
 	<Webrings />
+	<MyButton />
 </Block>

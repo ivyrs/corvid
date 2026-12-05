@@ -13,18 +13,18 @@ const INTERLACE = 3;
 const COARSE = 4;
 const MAX_PARTICLES = 2400;
 
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(
+export const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(
 	(v) => (v + 0.5) / 16,
 );
 
 // palette families, each [dim, mid, bright] as uchu colour variable names
-interface PaletteSpec {
+export interface PaletteSpec {
 	bg: string;
 	families: readonly (readonly string[])[];
 	spark: readonly string[];
 }
 
-const RAINBOW = {
+export const RAINBOW = {
 	dark: {
 		bg: "yin",
 		families: [
@@ -128,7 +128,7 @@ interface Particle {
 
 // ---- noise -----------------------------------------------------------------
 
-function hash(x: number, y: number, z: number): number {
+export function hash(x: number, y: number, z: number): number {
 	let h = (x * 374761393 + y * 668265263 + z * 2147483647) | 0;
 	h = Math.imul(h ^ (h >>> 13), 1274126177);
 	h ^= h >>> 16;
@@ -139,7 +139,7 @@ const smooth = (t: number) => t * t * (3 - 2 * t);
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
-function noise(x: number, y: number, z: number): number {
+export function noise(x: number, y: number, z: number): number {
 	const xi = Math.floor(x);
 	const yi = Math.floor(y);
 	const zi = Math.floor(z);
@@ -164,11 +164,11 @@ function noise(x: number, y: number, z: number): number {
 	);
 }
 
-function fbm2(x: number, y: number, z: number): number {
+export function fbm2(x: number, y: number, z: number): number {
 	return noise(x, y, z) * 0.65 + noise(x * 2.03, y * 2.03, z * 1.3) * 0.35;
 }
 
-function fbm(x: number, y: number, z: number): number {
+export function fbm(x: number, y: number, z: number): number {
 	return (
 		noise(x, y, z) * 0.55 +
 		noise(x * 2.03, y * 2.03, z * 1.3) * 0.3 +
@@ -177,8 +177,8 @@ function fbm(x: number, y: number, z: number): number {
 }
 
 // value-noise fbm bunches up around 0.5; spread it back out to roughly 0..1
-const stretch = (v: number, k: number) => (v - 0.5) * k + 0.5;
-const clamp = (v: number, lo: number, hi: number) =>
+export const stretch = (v: number, k: number) => (v - 0.5) * k + 0.5;
+export const clamp = (v: number, lo: number, hi: number) =>
 	v < lo ? lo : v > hi ? hi : v;
 
 // ---- colour ----------------------------------------------------------------
