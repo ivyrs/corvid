@@ -9,7 +9,7 @@ const paths = pathname.split("/").filter(Boolean);
 
 // ancestors only: the current page is the heading that follows
 const breadcrumbs = [
-	{ label: "$HOME", href: "/" },
+	{ label: "ivyro.se", href: "/" },
 	...paths.slice(0, -1).map((segment, i) => ({
 		label: segment,
 		href: "/" + paths.slice(0, i + 1).join("/"),

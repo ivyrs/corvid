@@ -3,21 +3,18 @@ import Block from "./Block.astro";
 import Icon from "~/components/ui/Icon.astro";
 import { places } from "~/data/places";
 
-const links = [
-	{ href: "/contact", text: "/contact" },
-	{ href: "https://ivy.rs", text: "all my links" },
-];
+const links = [{ href: "/contact", text: "/contact" }];
 ---
 
 <Block title="ivy in other places" theme="pink" links={links}>
 	<ul class="grid grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1.5">
 		{places.map(({ service, handle, href, icon, me }) => (
 			<li class="col-span-3 grid grid-cols-subgrid items-center">
-				<Icon
-					name={icon}
-					class="text-(--section-accent)"
-					aria-hidden="true"
-				/>
+				<!-- <Icon -->
+				<!-- 	name={icon} -->
+				<!-- 	class="text-(--section-accent)" -->
+				<!-- 	aria-hidden="true" -->
+				<!-- /> -->
 				<span class="text-(--text-muted)">{service}</span>
 				<a
 					href={href}

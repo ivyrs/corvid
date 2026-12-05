@@ -1,6 +1,6 @@
 export const author = {
 	name: "ivy rose forever",
-	pronouns: "she/her",
+	pronouns: "she/her/it/its",
 	url: "https://ivyro.se/",
 	photo: "https://ivyro.se/img/apple-touch-icon.png",
 	profiles: [
