@@ -13,10 +13,14 @@
 		"html_handling": "drop-trailing-slash"
 	},
 	// the cached copy of my teal.fm plays for /music (src/lib/music/data.ts).
-	// pinned rather than auto-provisioned: preview uploads don't provision,
-	// and previews share it with production (same plays either way)
+	// pinned rather than auto-provisioned: previews don't provision, and they
+	// share it with production (same plays either way)
 	"kv_namespaces": [
-		{ "binding": "MUSIC", "id": "e25d4acde271477799f9b107ba42a3d3" }
+		{ "binding": "MUSIC", "id": "e25d4acde271477799f9b107ba42a3d3" },
+		// astro sessions. the adapter adds this binding itself when it's
+		// missing, but without an id, which `wrangler preview` rejects; this is
+		// the namespace production deploys provisioned (corvid-session)
+		{ "binding": "SESSION", "id": "b38200f7e64c4ce4b23b803df2db62aa" }
 	],
 	// keeps that copy current: new plays every few minutes, and a walk
 	// through the whole repo (in steps) on the first run and weekly after
