@@ -17,11 +17,20 @@
 	// share it with production (same plays either way)
 	"kv_namespaces": [
 		{ "binding": "MUSIC", "id": "e25d4acde271477799f9b107ba42a3d3" },
-		// astro sessions. the adapter adds this binding itself when it's
-		// missing, but without an id, which `wrangler preview` rejects; this is
-		// the namespace production deploys provisioned (corvid-session)
+		// astro sessions: corvid-session, which production deploys provisioned
 		{ "binding": "SESSION", "id": "b38200f7e64c4ce4b23b803df2db62aa" }
 	],
+	// bindings for `wrangler preview` (branch previews). they don't inherit
+	// the ones above, and without this block the astro adapter injects an
+	// id-less SESSION here, which the previews api rejects. both namespaces
+	// are shared with production on purpose: the plays are the same either way
+	"previews": {
+		"kv_namespaces": [
+			{ "binding": "MUSIC", "id": "e25d4acde271477799f9b107ba42a3d3" },
+			{ "binding": "SESSION", "id": "b38200f7e64c4ce4b23b803df2db62aa" }
+		],
+		"images": { "binding": "IMAGES" }
+	},
 	// keeps that copy current: new plays every few minutes, and a walk
 	// through the whole repo (in steps) on the first run and weekly after
 	"triggers": { "crons": ["*/5 * * * *"] },
