@@ -20,49 +20,68 @@ const [latest, ...older] = await Promise.all(
 ---
 
 <Page title="now" theme={theme} feedBase="/now/feed" microformat="feed">
-	{latest && (
-		<article id={latest.post.id} class="h-entry mb-4">
-			<a class="u-url u-uid" href={`/now#${latest.post.id}`} hidden>
-				permalink
-			</a>
-			<h2 class:list={["mb-1", colours.heading]}>
-				<span class="p-name">right now</span>
-				<span class="ml-2 font-normal text-yin-7 dark:text-yin-3">
-					<CDate date={latest.post.data.date} class="dt-published" />
-				</span>
-			</h2>
-
-			<Prose class="e-content">
-				<latest.Content />
-			</Prose>
-			<AuthorCard authorProperty hidden />
-		</article>
-	)}
-
-	{older.length > 0 && (
-		<section>
-			<h2 class="mb-4 text-yin-7 dark:text-yin-3">previously</h2>
-
-			<div class="space-y-6">
-				{older.map(({ post, Content }) => (
-					<article id={post.id} class="h-entry">
-						<a class="u-url u-uid" href={`/now#${post.id}`} hidden>
-							permalink
-						</a>
-						<h3 class="mb-1 text-yin-7 dark:text-yin-3">
+	<ol class="ml-1.5 border-l border-dashed border-(--section-accent)">
+		{latest && (
+			<li class="relative pb-8 pl-6">
+				<span
+					aria-hidden="true"
+					class="absolute top-1.5 -left-[6.5px] size-3 bg-(--section-accent)"
+				></span>
+				<article id={latest.post.id} class="h-entry">
+					<a
+						class="u-url u-uid"
+						href={`/now#${latest.post.id}`}
+						hidden
+					>
+						permalink
+					</a>
+					<h2 class:list={["mb-1", colours.heading]}>
+						<span class="p-name">right now</span>
+						<span class="ml-2 font-normal text-yin-7 dark:text-yin-3">
 							<CDate
-								date={post.data.date}
-								class="p-name dt-published"
+								date={latest.post.data.date}
+								class="dt-published"
 							/>
-						</h3>
+						</span>
+					</h2>
 
-						<Prose class="e-content">
-							<Content />
-						</Prose>
-						<AuthorCard authorProperty hidden />
-					</article>
-				))}
-			</div>
-		</section>
-	)}
+					<Prose class="e-content">
+						<latest.Content />
+					</Prose>
+					<AuthorCard authorProperty hidden />
+				</article>
+			</li>
+		)}
+
+		{older.length > 0 && (
+			<li class="pb-4 pl-6">
+				<h2 class="text-yin-7 dark:text-yin-3">previously</h2>
+			</li>
+		)}
+
+		{older.map(({ post, Content }) => (
+			<li class="relative pb-6 pl-6 last:pb-0">
+				<span
+					aria-hidden="true"
+					class="absolute top-1.5 -left-[5.5px] size-2.5 border-2 border-(--section-accent) bg-yang dark:bg-yin"
+				></span>
+				<article id={post.id} class="h-entry">
+					<a class="u-url u-uid" href={`/now#${post.id}`} hidden>
+						permalink
+					</a>
+					<h3 class="mb-1 text-yin-7 dark:text-yin-3">
+						<CDate
+							date={post.data.date}
+							class="p-name dt-published"
+						/>
+					</h3>
+
+					<Prose class="e-content">
+						<Content />
+					</Prose>
+					<AuthorCard authorProperty hidden />
+				</article>
+			</li>
+		))}
+	</ol>
 </Page>
