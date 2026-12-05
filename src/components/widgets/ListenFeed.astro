@@ -1,0 +1,45 @@
+---
+import type { Listening } from "~/lib/status/music";
+import { ago } from "~/lib/status/format";
+
+interface Props {
+	listening: Listening | null;
+	limit?: number;
+}
+
+const { listening, limit = 5 } = Astro.props;
+const listens = [
+	...(listening?.playing ? [listening.playing] : []),
+	...(listening?.recent ?? []),
+].slice(0, limit);
+---
+
+<div data-live="listen-feed">
+	{listens.length ? (
+		<ol class="grid gap-2">
+			{listens.map((listen) => (
+				<li class="min-w-0">
+					<span class="line-clamp-2 break-words">{listen.track}</span>
+					<span class="block text-sm text-(--text-muted)">
+						<span class="sr-only">by</span> {listen.artist} ·{" "}
+						{listen.at === undefined ? (
+							"playing now"
+						) : (
+							<time
+								datetime={new Date(
+									listen.at * 1000,
+								).toISOString()}
+							>
+								{ago(listen.at * 1000)}
+							</time>
+						)}
+					</span>
+				</li>
+			))}
+		</ol>
+	) : (
+		<p class="text-(--text-muted)">
+			{listening ? "nothing played lately" : "couldn't load listens"}
+		</p>
+	)}
+</div>

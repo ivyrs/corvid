@@ -1,0 +1,35 @@
+---
+import type { Commit } from "~/lib/status/commits";
+import { ago } from "~/lib/status/format";
+
+interface Props {
+	commits: Commit[] | null;
+}
+
+const { commits } = Astro.props;
+// my own repos don't need the owner spelled out
+const repoName = (repo: string) => repo.replace(/^(ivyrs|ivyro\.se)\//, "");
+---
+
+{/* not a live region: the relative times change on every refresh */}
+<div data-live="commit-feed">
+	{commits?.length ? (
+		<ol class="grid gap-2 font-mono text-sm">
+			{commits.map((commit) => (
+				<li class="min-w-0">
+					<a href={commit.url} class="line-clamp-2 break-words">
+						{commit.message ?? `pushed ${commit.sha.slice(0, 7)}`}
+					</a>
+					<span class="block text-(--text-muted)">
+						<span class="sr-only">to</span> {repoName(commit.repo)}{" "}
+						· <time datetime={commit.date}>{ago(commit.date)}</time>
+					</span>
+				</li>
+			))}
+		</ol>
+	) : (
+		<p class="text-(--text-muted)">
+			{commits ? "no recent commits" : "couldn't load commits"}
+		</p>
+	)}
+</div>

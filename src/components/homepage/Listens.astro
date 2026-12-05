@@ -1,0 +1,21 @@
+---
+import Block from "./Block.astro";
+import ListenFeed from "../widgets/ListenFeed.astro";
+import type { Listening } from "~/lib/status";
+import { IVY_HANDLE } from "~/lib/status/atproto";
+
+interface Props {
+	listening: Listening | null;
+}
+---
+
+<Block
+	title="recently played"
+	theme="yellow"
+	links={[
+		{ href: "/music" },
+		{ href: `https://teal.fm/profile/${IVY_HANDLE}`, text: "teal.fm" },
+	]}
+>
+	<ListenFeed listening={Astro.props.listening} />
+</Block>

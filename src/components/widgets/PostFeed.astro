@@ -1,0 +1,39 @@
+---
+import type { Post } from "~/lib/status/bluesky";
+import { ago } from "~/lib/status/format";
+
+interface Props {
+	posts: Post[] | null;
+}
+
+const { posts } = Astro.props;
+---
+
+<div data-live="post-feed">
+	{posts?.length ? (
+		<ol class="grid gap-3">
+			{posts.map((post) => (
+				<li class="min-w-0">
+					{post.text ? (
+						<p class="line-clamp-3 break-words whitespace-pre-line">
+							{post.text}
+						</p>
+					) : (
+						<p class="text-(--text-muted)">(media)</p>
+					)}
+					<a href={post.url} class="text-sm">
+						<span class="sr-only">posted</span>
+						<time datetime={post.date}>{ago(post.date)}</time>
+						{post.text && post.embed && (
+							<span class="text-(--text-muted)"> · +media</span>
+						)}
+					</a>
+				</li>
+			))}
+		</ol>
+	) : (
+		<p class="text-(--text-muted)">
+			{posts ? "nothing posted yet" : "couldn't load bluesky"}
+		</p>
+	)}
+</div>

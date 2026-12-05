@@ -3,15 +3,21 @@
 // once a minute and swap in whatever changed. not a page of its own
 import Discord from "~/components/widgets/DiscordStatus.astro";
 import NowPlaying from "~/components/widgets/NowPlaying.astro";
+import CommitFeed from "~/components/widgets/CommitFeed.astro";
+import ListenFeed from "~/components/widgets/ListenFeed.astro";
+import PostFeed from "~/components/widgets/PostFeed.astro";
 import { getHomeStatus } from "~/lib/status";
 
 export const prerender = false;
 export const partial = true;
 
-const { discord, listening } = await getHomeStatus();
+const { discord, listening, commits, posts } = await getHomeStatus();
 
 Astro.response.headers.set("X-Robots-Tag", "noindex");
 ---
 
 <Discord discord={discord} />
 <NowPlaying listening={listening} />
+<CommitFeed commits={commits} />
+<ListenFeed listening={listening} />
+<PostFeed posts={posts} />

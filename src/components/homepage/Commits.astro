@@ -1,0 +1,22 @@
+---
+import Block from "./Block.astro";
+import CommitFeed from "../widgets/CommitFeed.astro";
+import type { Commit } from "~/lib/status";
+import { IVY_HANDLE } from "~/lib/status/atproto";
+
+interface Props {
+	commits: Commit[] | null;
+}
+---
+
+<Block
+	title="git log"
+	theme="red"
+	links={[
+		{ href: "https://codeberg.org/ivyrs", text: "codeberg" },
+		{ href: `https://tangled.org/${IVY_HANDLE}`, text: "tangled" },
+		{ href: "https://github.com/ivyrs", text: "github" },
+	]}
+>
+	<CommitFeed commits={Astro.props.commits} />
+</Block>

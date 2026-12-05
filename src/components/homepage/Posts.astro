@@ -1,0 +1,20 @@
+---
+import Block from "./Block.astro";
+import PostFeed from "../widgets/PostFeed.astro";
+import type { Post } from "~/lib/status";
+import { BLUESKY_HANDLE } from "~/lib/status/bluesky";
+
+interface Props {
+	posts: Post[] | null;
+}
+---
+
+<Block
+	title="on bluesky"
+	theme="blue"
+	links={[
+		{ href: `https://bsky.app/profile/${BLUESKY_HANDLE}`, text: "bluesky" },
+	]}
+>
+	<PostFeed posts={Astro.props.posts} />
+</Block>
