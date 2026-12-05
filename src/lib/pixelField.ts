@@ -222,12 +222,20 @@ export interface PixelFieldOptions {
 	fps?: number;
 	// draw one frame and never animate or react (like reduced motion)
 	still?: boolean;
+	// 0..1 per column band, left to right: brightens or thins the field so it
+	// doubles as a chart (/music feeds it weekly listening)
+	density?: readonly number[];
+}
+
+export interface PixelField {
+	setDensity(density: readonly number[] | undefined): void;
+	stop(): void;
 }
 
 export function startPixelField(
 	canvas: HTMLCanvasElement,
-	{ hue, fps = DEFAULT_FPS, still = false }: PixelFieldOptions = {},
-): () => void {
+	{ hue, fps = DEFAULT_FPS, still = false, density }: PixelFieldOptions = {},
+): PixelField {
 	const ctx = canvas.getContext("2d")!;
 	const host = canvas.parentElement!;
 	const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -337,6 +345,16 @@ export function startPixelField(
 				const voids = sampleCoarse(voidField, x, y);
 				let lum = stretch(detail * 0.7 + streak * 0.3, 2.6);
 				lum -= Math.max(0, 0.38 - voids) * 1.8;
+				if (density?.length)
+					lum +=
+						(density[
+							Math.min(
+								density.length - 1,
+								Math.floor((x / cols) * density.length),
+							)
+						] -
+							0.5) *
+						0.7;
 				const shade = Math.floor(lum * 3.4 + 0.4 + (b - 0.5) * 1.1);
 
 				base[y * cols + x] =
@@ -564,7 +582,15 @@ export function startPixelField(
 	resize();
 	setRunning();
 
-	return () => {
+	return {
+		setDensity(next) {
+			density = next;
+			if (!running) draw();
+		},
+		stop,
+	};
+
+	function stop() {
 		running = false;
 		resizeObserver.disconnect();
 		intersection.disconnect();
@@ -575,7 +601,7 @@ export function startPixelField(
 		window.removeEventListener("scroll", onScroll);
 		document.removeEventListener("visibilitychange", setRunning);
 		reducedMotion.removeEventListener("change", setRunning);
-	};
+	}
 }
 
 // start every [data-pixel-field] host on the page once; data-hue tints it

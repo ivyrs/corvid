@@ -74,6 +74,7 @@ export const sectionThemes = {
 	blog: "blue",
 	collections: "yellow",
 	colophon: "pink",
+	music: "purple",
 	now: "orange",
 	sites: "green",
 	status: "yin",

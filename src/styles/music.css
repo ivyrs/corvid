@@ -1,0 +1,1027 @@
+/* /music: the teal.fm stats pages (src/lib/music). everything is scoped to
+   main.music so the generic element styles (tables, sections, buttons) stay
+   here. colours come from uchu.css. */
+
+.music {
+	--m-mono: "Aporetic Sans Mono", monospace;
+	--bg: var(--color-yang);
+	--fg: var(--color-yin);
+	--muted: var(--color-yin-7);
+	--faint: var(--color-yin-5);
+	/* accents at step 7/9 in light mode, 2 in dark, like the section themes */
+	--purple: var(--color-purple-7);
+	--blue: var(--color-blue-7);
+	--red: var(--color-red-7);
+	--green: var(--color-green-9);
+	--orange: var(--color-orange-9);
+	--pink: var(--color-pink-9);
+	--yellow: var(--color-yellow-aa);
+	--yin: var(--color-yin-7);
+	--gold: var(--color-yellow-8);
+	--silver: var(--color-gray-8);
+	--bronze: var(--color-orange-6);
+	--diamond: var(--color-blue-4);
+	--ac: var(--purple);
+}
+
+.dark .music {
+	--bg: var(--color-yin);
+	--fg: var(--color-yang);
+	--muted: var(--color-yin-3);
+	--faint: var(--color-yin-5);
+	--purple: var(--color-purple-2);
+	--blue: var(--color-blue-2);
+	--red: var(--color-red-2);
+	--green: var(--color-green-2);
+	--orange: var(--color-orange-2);
+	--pink: var(--color-pink-2);
+	--yellow: var(--color-yellow-2);
+	--yin: var(--color-yin-2);
+	--gold: var(--color-yellow-4);
+	--silver: var(--color-gray-4);
+	--diamond: var(--color-blue-2);
+}
+
+.music .ac-purple {
+	--ac: var(--purple);
+}
+.music .ac-blue {
+	--ac: var(--blue);
+}
+.music .ac-red {
+	--ac: var(--red);
+}
+.music .ac-green {
+	--ac: var(--green);
+}
+.music .ac-orange {
+	--ac: var(--orange);
+}
+.music .ac-pink {
+	--ac: var(--pink);
+}
+.music .ac-yellow {
+	--ac: var(--yellow);
+}
+.music .ac-yin {
+	--ac: var(--yin);
+}
+
+.music ::selection {
+	background: color-mix(in oklab, var(--ac) 30%, transparent);
+}
+.music a:hover {
+	text-decoration: underline dashed;
+	text-underline-offset: 4px;
+}
+.music a:focus-visible,
+.music button:focus-visible,
+.music [tabindex="-1"]:focus-visible {
+	outline: 2px solid var(--ac);
+	outline-offset: 2px;
+}
+.music code {
+	font-family: var(--m-mono);
+	font-size: 0.9em;
+}
+.music .muted {
+	color: var(--muted);
+}
+.music .dim {
+	color: var(--faint);
+}
+.music .err {
+	color: var(--red);
+}
+
+/* ---- page head: same shape as PageHead.astro ---------------------------- */
+
+.music .banner {
+	position: relative;
+	overflow: hidden;
+	margin-bottom: 1.5rem;
+}
+.music .banner .field {
+	position: absolute;
+	inset: 0;
+	background: var(--bg);
+	touch-action: pan-y;
+}
+.music .banner canvas {
+	display: block;
+	image-rendering: pixelated;
+}
+.music .titlebox {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 1.25rem;
+	width: fit-content;
+	max-width: 100%;
+	margin-top: 2.5rem;
+	padding: 0.75rem 1.5rem 0.25rem 0;
+	background: var(--bg);
+}
+.music .banner.big .titlebox {
+	margin-top: 5rem;
+}
+.music .titlebox > div {
+	min-width: 0;
+}
+.music .titlebox h1 {
+	margin-top: 0.25rem;
+	font-size: 2.25rem;
+	line-height: 1.25;
+	font-weight: 700;
+	letter-spacing: -0.025em;
+	overflow-wrap: break-word;
+	text-wrap: balance;
+}
+.music .titlebox h1:focus {
+	outline: none;
+}
+.music .titlebox .sub {
+	margin-top: 0.5rem;
+	max-width: 65ch;
+	font-size: 1.125rem;
+	color: var(--muted);
+}
+.music .titlebox .sub a:not(.ext) {
+	color: var(--ac);
+}
+.music .titlebox .cover {
+	width: 6.5rem;
+	flex: none;
+}
+.music .crumbs {
+	font: 0.875rem var(--m-mono);
+}
+.music .crumbs ol {
+	display: flex;
+	flex-wrap: wrap;
+	min-width: 0;
+}
+.music .crumbs a {
+	color: var(--ac);
+}
+.music .crumbs span {
+	color: var(--muted);
+}
+
+@media (min-width: 40rem) {
+	.music .titlebox {
+		margin-top: 3.5rem;
+		padding-right: 2.5rem;
+	}
+	.music .banner.big .titlebox {
+		margin-top: 7rem;
+	}
+	.music .titlebox h1 {
+		font-size: 3rem;
+	}
+}
+
+/* ---- nav + search -------------------------------------------------------- */
+
+.music .musicbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0.5rem 1.5rem;
+	margin-bottom: 2rem;
+	font: 0.875rem var(--m-mono);
+}
+.music .musicbar nav {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 1.1rem;
+}
+.music .musicbar nav a {
+	color: var(--muted);
+}
+.music .musicbar nav a.on {
+	color: var(--fg);
+	text-decoration: underline dashed;
+	text-underline-offset: 4px;
+}
+.music .search {
+	position: relative;
+	margin-left: auto;
+}
+.music .search input {
+	width: 11rem;
+	font: inherit;
+	color: var(--fg);
+	background: transparent;
+	border: 0;
+	border-bottom: 1px dashed var(--muted);
+	padding: 0.1rem 0;
+	border-radius: 0;
+}
+.music .search input:focus {
+	outline: none;
+	border-bottom-color: var(--purple);
+}
+.music .search input::placeholder {
+	color: var(--faint);
+}
+.music .search .results {
+	position: absolute;
+	right: 0;
+	top: calc(100% + 0.5rem);
+	z-index: 20;
+	width: 22rem;
+	max-width: calc(100vw - 2rem);
+	max-height: 70vh;
+	overflow: auto;
+	background: var(--bg);
+	border: 1px dashed var(--muted);
+	padding: 0.3rem;
+	font: 0.95rem var(--font-sans);
+}
+.music .search .grp {
+	font: 0.75rem var(--m-mono);
+	color: var(--purple);
+	padding: 0.4rem 0.4rem 0.1rem;
+}
+.music .search .results a {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	padding: 0.25rem 0.4rem;
+}
+.music .search .results a.sel,
+.music .search .results a:hover {
+	background: color-mix(in oklab, var(--purple) 12%, transparent);
+	text-decoration: none;
+}
+.music .search .results .art {
+	width: 2rem;
+	flex: none;
+}
+.music .search .results span {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	flex: 1;
+}
+.music .search .results b,
+.music .search .results small {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	font-weight: 400;
+}
+.music .search .results small {
+	color: var(--muted);
+}
+.music .search .results em {
+	font: 0.8rem var(--m-mono);
+	font-style: normal;
+	color: var(--muted);
+}
+
+/* ---- sync line ----------------------------------------------------------- */
+
+.music .syncline {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	flex-wrap: wrap;
+	gap: 0.5rem 1rem;
+	margin-top: 1rem;
+	color: var(--muted);
+	font: 0.875rem var(--m-mono);
+}
+.music .syncline:empty {
+	display: none;
+}
+.music .syncline .acts {
+	display: flex;
+	gap: 0.25rem;
+}
+.music .syncline button {
+	color: var(--purple);
+	padding: 0 0.3rem;
+	cursor: pointer;
+}
+.music .syncline button::before {
+	content: "[";
+	color: var(--muted);
+}
+.music .syncline button::after {
+	content: "]";
+	color: var(--muted);
+}
+.music .syncline button:hover:not(:disabled) {
+	background: color-mix(in oklab, var(--purple) 12%, transparent);
+}
+.music .syncline button:disabled {
+	opacity: 0.5;
+	cursor: default;
+}
+
+/* ---- layout & sections --------------------------------------------------- */
+
+.music .grid {
+	display: grid;
+	grid-template-columns: repeat(6, minmax(0, 1fr));
+	gap: 2rem;
+	margin-bottom: 2.5rem;
+}
+.music .span2 {
+	grid-column: span 2;
+}
+.music .span3 {
+	grid-column: span 3;
+}
+.music .span4 {
+	grid-column: span 4;
+}
+.music .grid > div {
+	display: flex;
+	flex-direction: column;
+	gap: 2rem;
+	min-width: 0;
+}
+.music section {
+	margin: 0 0 2.5rem;
+	min-width: 0;
+}
+.music .grid section {
+	margin: 0;
+}
+.music .sh {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.25rem 1rem;
+	flex-wrap: wrap;
+}
+.music .sh h2 {
+	font-size: 1rem;
+	font-weight: 400;
+	color: var(--ac);
+}
+.music section > hr {
+	border: 0;
+	border-top: 1px dashed var(--ac);
+	margin: 0.25rem 0 0.6rem;
+}
+.music .more {
+	margin-top: 0.9rem;
+}
+.music .arrow {
+	color: var(--ac);
+}
+.music h3.minor {
+	font: 0.8rem var(--m-mono);
+	color: var(--muted);
+	margin: 1.2rem 0 0.4rem;
+}
+.music .empty {
+	color: var(--muted);
+	padding: 1rem 0;
+	font-style: italic;
+}
+.music .filter {
+	margin: -0.75rem 0 1rem;
+	color: var(--muted);
+}
+.music .filter a {
+	color: var(--fg);
+}
+.music .filter .x {
+	color: var(--red);
+	font-family: var(--m-mono);
+}
+
+/* tabs: mono, tinted with the accent like the rest of the site's hovers */
+.music .tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.1rem;
+	font: 0.875rem var(--m-mono);
+}
+.music .tabs a {
+	padding: 0 0.35rem;
+	color: var(--muted);
+	white-space: nowrap;
+}
+.music .tabs a:hover {
+	text-decoration: none;
+	background: color-mix(in oklab, var(--ac) 12%, transparent);
+	color: var(--fg);
+}
+.music .tabs a.on {
+	color: var(--ac);
+	font-weight: 700;
+	background: color-mix(in oklab, var(--ac) 12%, transparent);
+}
+.music .rangebar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0.5rem 1.5rem;
+	margin: -0.75rem 0 1.75rem;
+}
+.music .stepper {
+	display: flex;
+	gap: 0.6rem;
+	margin-left: auto;
+	font: 0.875rem var(--m-mono);
+	color: var(--muted);
+}
+.music .stepper a {
+	color: var(--ac);
+}
+.music .stepper span:not(.dim) {
+	color: var(--fg);
+}
+
+/* ---- artwork ------------------------------------------------------------- */
+
+.music .art {
+	position: relative;
+	aspect-ratio: 1;
+	overflow: hidden;
+	display: grid;
+	place-items: center;
+	container-type: inline-size;
+	background: oklch(62% 0.13 var(--h));
+}
+.dark .music .art {
+	background: oklch(45% 0.12 var(--h));
+}
+.music .art span {
+	color: rgb(255 255 255 / 0.85);
+	font: italic 700 36cqw/1 var(--font-sans);
+	letter-spacing: -0.03em;
+	user-select: none;
+}
+.music .art img {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+/* ---- /proc block and facts ---------------------------------------------- */
+
+.music .proc,
+.music .facts {
+	font: 0.875rem/1.45 var(--m-mono);
+}
+.music .proc .whoami {
+	font-weight: 700;
+	color: var(--purple);
+}
+.music .proc .rule {
+	color: var(--muted);
+}
+.music .proc dl {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: 0.25rem 0.75rem;
+	margin-top: 0.4rem;
+}
+.music .proc dt {
+	font-weight: 700;
+	color: var(--purple);
+}
+.music .proc dd a {
+	color: var(--fg);
+}
+.music .facts {
+	margin: -0.75rem 0 2.25rem;
+}
+.music .facts dl {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0.25rem 0;
+}
+.music .facts dt {
+	font-weight: 700;
+	color: var(--ac);
+	margin-right: 0.6rem;
+}
+.music .facts dd {
+	margin-right: 2rem;
+}
+.music .swatches {
+	display: grid;
+	grid-template-columns: repeat(8, 1.5rem);
+	grid-auto-rows: 0.75rem;
+	margin-top: 1.25rem;
+}
+.music .swatches i {
+	display: block;
+}
+.music .sw-red {
+	background: var(--color-red-6);
+}
+.music .sw-red.lt {
+	background: var(--color-red-3);
+}
+.music .sw-orange {
+	background: var(--color-orange-7);
+}
+.music .sw-orange.lt {
+	background: var(--color-orange-4);
+}
+.music .sw-yellow {
+	background: var(--color-yellow-8);
+}
+.music .sw-yellow.lt {
+	background: var(--color-yellow-4);
+}
+.music .sw-green {
+	background: var(--color-green-8);
+}
+.music .sw-green.lt {
+	background: var(--color-green-4);
+}
+.music .sw-blue {
+	background: var(--color-blue-5);
+}
+.music .sw-blue.lt {
+	background: var(--color-blue-3);
+}
+.music .sw-purple {
+	background: var(--color-purple-5);
+}
+.music .sw-purple.lt {
+	background: var(--color-purple-3);
+}
+.music .sw-pink {
+	background: var(--color-pink-8);
+}
+.music .sw-pink.lt {
+	background: var(--color-pink-5);
+}
+.music .sw-gray {
+	background: var(--color-yin-7);
+}
+.music .sw-gray.lt {
+	background: var(--color-gray-6);
+}
+
+.music dl.kv {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 0.15rem 1rem;
+	margin-top: 0.75rem;
+	font-size: 0.95rem;
+}
+.music dl.kv dt {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.music dl.kv dt a {
+	color: var(--ac);
+}
+.music dl.kv dd {
+	font-family: var(--m-mono);
+	color: var(--muted);
+	text-align: right;
+}
+
+/* ---- tiles: 1 big, 2×2, 3×3 (maloja) ------------------------------------- */
+
+.music .tiles {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 5px;
+}
+.music .tblock {
+	display: grid;
+	gap: 5px;
+	aspect-ratio: 1;
+}
+.music .b1 {
+	grid-template-columns: 1fr;
+}
+.music .b2 {
+	grid-template-columns: repeat(2, 1fr);
+	grid-template-rows: repeat(2, 1fr);
+}
+.music .b3 {
+	grid-template-columns: repeat(3, 1fr);
+	grid-template-rows: repeat(3, 1fr);
+}
+.music .tile {
+	position: relative;
+	display: block;
+	min-width: 0;
+	min-height: 0;
+	overflow: hidden;
+}
+.music .tile:hover {
+	text-decoration: none;
+}
+.music .tile:focus-visible {
+	outline-offset: -2px;
+}
+.music .tile .art {
+	width: 100%;
+	height: 100%;
+}
+.music .tile:hover .art img {
+	filter: saturate(1.15) contrast(1.05);
+}
+.music .tile.blank {
+	background: repeating-conic-gradient(
+			color-mix(in oklab, var(--fg) 7%, transparent) 0 25%,
+			transparent 0 50%
+		)
+		0 0 / 10px 10px;
+}
+.music .tile .tag {
+	position: absolute;
+	left: 0;
+	top: 0;
+	max-width: 100%;
+	display: flex;
+	flex-direction: column;
+	padding: 0.15rem 0.45rem 0.2rem;
+	background: var(--bg);
+	color: var(--fg);
+	font: 0.78rem/1.3 var(--m-mono);
+}
+.music .tile .tag .nm {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.music .tile .tag b {
+	color: var(--ac);
+	margin-right: 0.1rem;
+}
+.music .tile.mid .tag,
+.music .tile.small .tag {
+	flex-direction: row;
+	gap: 0.35rem;
+}
+.music .tile.small .tag {
+	font-size: 0.72rem;
+	padding: 0.05rem 0.35rem;
+}
+.music .tile.big .tag {
+	top: auto;
+	bottom: 0;
+	left: 0;
+	padding: 0.7rem 1rem 0.6rem;
+	max-width: calc(100% - 1rem);
+}
+.music .tile.big .tag b {
+	font-size: 0.85rem;
+}
+.music .tile.big .tag .nm {
+	font: 700 2rem/1.05 var(--font-sans);
+	letter-spacing: -0.02em;
+	white-space: normal;
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+}
+.music .tile.big .tag small {
+	color: var(--muted);
+	font-size: 0.8rem;
+	margin-top: 0.2rem;
+}
+.music .tile.big .tag em {
+	font-style: normal;
+	color: var(--muted);
+	font-size: 0.75rem;
+}
+
+/* ---- tables -------------------------------------------------------------- */
+
+.music table {
+	width: 100%;
+	border-collapse: collapse;
+}
+.music td {
+	padding: 0.22rem 0.35rem;
+	vertical-align: middle;
+}
+.music tr:hover td {
+	background: color-mix(in oklab, var(--ac) 8%, transparent);
+}
+.music td.rank {
+	width: 3rem;
+	color: var(--muted);
+	font: 0.85rem var(--m-mono);
+	text-align: right;
+}
+.music td.thumb {
+	width: 2.4rem;
+	padding-right: 0.1rem;
+}
+.music td.thumb .art {
+	width: 2rem;
+}
+.music td.label {
+	overflow-wrap: anywhere;
+	line-height: 1.3;
+}
+.music td.label .artist {
+	color: var(--ac);
+}
+.music td.label .by::after {
+	content: " –";
+	color: var(--muted);
+}
+.music td.label .on,
+.music td.label .on a {
+	color: var(--muted);
+}
+.music td.label .on {
+	font-size: 0.9em;
+}
+.music td.barcell {
+	width: 28%;
+}
+/* bars drawn in 5px "pixels", like the pixel fields */
+.music .bar {
+	height: 10px;
+	width: var(--w);
+	min-width: 5px;
+	background: repeating-linear-gradient(
+		90deg,
+		var(--ac) 0 5px,
+		transparent 5px 6px
+	);
+}
+.music td.count {
+	width: 4.5rem;
+	text-align: right;
+	font: 0.85rem var(--m-mono);
+	color: var(--muted);
+}
+.music td.count a {
+	color: var(--fg);
+}
+.music td.time {
+	width: 7.5rem;
+	color: var(--muted);
+	font: 0.8rem var(--m-mono);
+	white-space: nowrap;
+}
+.music table.chart tr:nth-child(1) td.rank {
+	color: var(--gold);
+	font-weight: 700;
+}
+.music table.chart tr:nth-child(2) td.rank {
+	color: var(--silver);
+	font-weight: 700;
+}
+.music table.chart tr:nth-child(3) td.rank {
+	color: var(--bronze);
+	font-weight: 700;
+}
+.music td.when {
+	white-space: nowrap;
+	width: 12rem;
+	font: 0.85rem var(--m-mono);
+}
+.music td.when a {
+	color: var(--fg);
+}
+.music table.perf td.rank {
+	text-align: left;
+	width: 3.5rem;
+}
+.music table.perf td.rank.r1 {
+	color: var(--gold);
+	font-weight: 700;
+}
+.music table.perf td.rank.r3,
+.music table.perf td.rank.r10 {
+	color: var(--fg);
+}
+.music table.perf td.barcell {
+	width: auto;
+}
+.music .ext {
+	color: var(--muted);
+	font: 0.8rem var(--m-mono);
+	margin-left: 0.3em;
+}
+.music .cert {
+	font-size: 0.7em;
+	margin-left: 0.3em;
+	vertical-align: 0.15em;
+}
+.music .cert.labelled {
+	font: 700 0.8rem var(--m-mono);
+	vertical-align: 0;
+	margin-left: 0.4rem;
+}
+.music .cert-gold {
+	color: var(--gold);
+}
+.music .cert-platinum {
+	color: var(--silver);
+}
+.music .cert-diamond {
+	color: var(--diamond);
+}
+
+/* ---- charts -------------------------------------------------------------- */
+
+.music .cols-chart {
+	display: flex;
+	align-items: stretch;
+	gap: 3px;
+	height: 180px;
+}
+.music .cols-chart a {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.25rem;
+	min-width: 0;
+}
+.music .cols-chart a:hover {
+	text-decoration: none;
+}
+.music .cols-chart .v {
+	font: 0.7rem var(--m-mono);
+	color: var(--muted);
+	height: 1em;
+	opacity: 0;
+}
+.music .cols-chart a:hover .v,
+.music .cols-chart a:focus-visible .v,
+.music .cols-chart a:last-child .v {
+	opacity: 1;
+}
+.music .cols-chart .c {
+	flex: 1;
+	width: 100%;
+	display: flex;
+	align-items: flex-end;
+}
+.music .cols-chart i {
+	display: block;
+	width: 100%;
+	height: max(var(--h), 5px);
+	background: repeating-linear-gradient(
+		0deg,
+		var(--ac) 0 5px,
+		transparent 5px 6px
+	);
+	opacity: 0.75;
+}
+.music .cols-chart a:hover i,
+.music .cols-chart a:last-child i {
+	opacity: 1;
+}
+.music .cols-chart .l {
+	min-height: 1.1em;
+	font: 0.7rem var(--m-mono);
+	color: var(--muted);
+	white-space: nowrap;
+	overflow: hidden;
+	max-width: 100%;
+}
+.music .cols-chart + table {
+	margin-top: 1rem;
+}
+
+.music .spark {
+	display: flex;
+	align-items: flex-end;
+	gap: 1px;
+	height: 50px;
+}
+.music .spark a {
+	flex: 1;
+	min-width: 1px;
+	height: max(var(--h), 1px);
+	background: var(--ac);
+	opacity: 0.7;
+}
+.music .spark a:hover {
+	opacity: 1;
+}
+
+.music .pager {
+	display: flex;
+	justify-content: space-between;
+	margin-top: 1rem;
+	color: var(--muted);
+	font: 0.875rem var(--m-mono);
+}
+.music .pager a {
+	color: var(--ac);
+}
+
+/* ---- loading ------------------------------------------------------------- */
+
+.music .loading,
+.music .notfound {
+	max-width: 34rem;
+	margin: 4rem 0 2rem;
+	font-family: var(--m-mono);
+}
+.music .notfound {
+	margin-top: 0;
+}
+.music .loading h2 {
+	font: 700 2.25rem/1.1 var(--font-sans);
+	letter-spacing: -0.02em;
+	margin: 1rem 0 0.5rem;
+}
+.music .loading p {
+	color: var(--muted);
+}
+.music .loading p a {
+	color: var(--purple);
+}
+.music .spin {
+	display: inline-block;
+	width: 0.7em;
+	height: 0.7em;
+	margin-right: 0.4em;
+	background: var(--purple);
+	animation: music-blink 0.9s steps(2) infinite;
+}
+.music .spin.big {
+	width: 1.5rem;
+	height: 1.5rem;
+}
+@keyframes music-blink {
+	50% {
+		opacity: 0.2;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.music .spin {
+		animation: none;
+	}
+}
+
+/* ---- narrow screens ------------------------------------------------------ */
+
+@media (max-width: 860px) {
+	.music .grid {
+		grid-template-columns: 1fr;
+	}
+	.music .span2,
+	.music .span3,
+	.music .span4 {
+		grid-column: auto;
+	}
+}
+
+@media (max-width: 640px) {
+	.music .search {
+		margin-left: 0;
+		width: 100%;
+	}
+	.music .search input {
+		width: 100%;
+	}
+	.music .search .results {
+		left: 0;
+		right: auto;
+	}
+	.music .titlebox .cover {
+		width: 4.5rem;
+	}
+	.music .tiles {
+		grid-template-columns: 1fr 1fr;
+		gap: 4px;
+	}
+	.music .tblock {
+		gap: 4px;
+	}
+	.music .b1 {
+		grid-column: 1 / -1;
+	}
+	.music .tile.big .tag .nm {
+		font-size: 1.6rem;
+	}
+	.music .tile.small .tag .nm {
+		display: none;
+	}
+	.music td.barcell {
+		display: none;
+	}
+	.music td.time {
+		width: 5.5rem;
+	}
+	.music .stepper {
+		margin-left: 0;
+	}
+	.music .cols-chart {
+		height: 140px;
+		gap: 2px;
+	}
+}
