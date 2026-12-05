@@ -1,6 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import Page from "~/layouts/Page.astro";
+import Icon from "~/components/ui/Icon.astro";
 
 const entries = await getCollection("pages");
 const sorted = entries
@@ -12,18 +13,32 @@ const sorted = entries
 	});
 ---
 
-<Page title="collections">
-	<ul class="fa-ul flex flex-col gap-1">
-		{sorted.map((i) => {
-			return (
-				<li>
-					<a
-						class="link"
-						href={`/${i.id}`}
-					>{`${i.data.title || "./" + i.id.replace(/^collections\//, "")}`}</a>{" "}
-					{i.data.desc && `- ${i.data.desc}`}
-				</li>
-			);
-		})}
+<Page title="collections" compact>
+	<ul class="grid max-w-3xl gap-3 sm:grid-cols-2 lg:grid-cols-3">
+		{sorted.map((i) => (
+			<li>
+				<a
+					href={`/${i.id}`}
+					class="group flex h-full gap-3 border border-dashed border-(--section-accent) p-3 transition-colors hover:bg-[color-mix(in_oklab,var(--section-accent)_12%,transparent)] focus-visible:bg-[color-mix(in_oklab,var(--section-accent)_12%,transparent)]"
+				>
+					<Icon
+						name={i.data.icon}
+						class="mt-0.5 shrink-0 text-(--section-accent)"
+						aria-hidden="true"
+					/>
+					<span class="min-w-0">
+						<span class="block font-bold text-yin group-hover:underline group-hover:decoration-dashed group-hover:underline-offset-4 dark:text-yang">
+							{i.data.title ||
+								"./" + i.id.replace(/^collections\//, "")}
+						</span>
+						{i.data.desc && (
+							<span class="block text-sm text-(--text-muted)">
+								{i.data.desc}
+							</span>
+						)}
+					</span>
+				</a>
+			</li>
+		))}
 	</ul>
 </Page>
