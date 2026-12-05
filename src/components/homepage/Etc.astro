@@ -1,58 +1,7 @@
 ---
 import Block from "./Block.astro";
 import Icon from "~/components/ui/Icon.astro";
-
-interface Place {
-	service: string;
-	handle: string;
-	href: string;
-	icon: string;
-	// profile links that point back here, for fediverse/IndieWeb verification
-	me?: boolean;
-}
-
-const places: Place[] = [
-	{
-		service: "mastodon",
-		handle: "@ivy@ivy.rs",
-		href: "https://fedi.ivy.rs/@ivy",
-		icon: "fa-brands fa-mastodon",
-		me: true,
-	},
-	{
-		service: "atproto",
-		handle: "@ivyro.se",
-		href: "https://bsky.app/profile/ivyro.se",
-		icon: "fa-brands fa-bluesky",
-		me: true,
-	},
-	{
-		service: "email",
-		handle: "ivy@ivy.rs",
-		href: "mailto:ivy@ivy.rs",
-		icon: "fa-solid fa-envelope",
-	},
-	{
-		service: "signal",
-		handle: "@ivyrs.78",
-		href: "/signal",
-		icon: "fa-brands fa-signal-messenger",
-	},
-	{
-		service: "codeberg",
-		handle: "ivyrs",
-		href: "https://codeberg.org/ivyrs",
-		icon: "fa-brands fa-codeberg",
-		me: true,
-	},
-	{
-		service: "github",
-		handle: "ivyrs",
-		href: "https://github.com/ivyrs",
-		icon: "fa-brands fa-github",
-		me: true,
-	},
-];
+import { places } from "~/data/places";
 
 const links = [
 	{ href: "/contact", text: "/contact" },

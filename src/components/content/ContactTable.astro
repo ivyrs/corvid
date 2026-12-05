@@ -1,0 +1,24 @@
+---
+import { places } from "~/data/places";
+---
+
+<table>
+	<thead>
+		<tr>
+			<th>method</th>
+			<th>address</th>
+		</tr>
+	</thead>
+	<tbody>
+		{places.map(({ service, handle, href, me }) => (
+			<tr>
+				<td>{service}</td>
+				<td>
+					<a href={href} rel={me ? "me" : undefined}>
+						{handle}
+					</a>
+				</td>
+			</tr>
+		))}
+	</tbody>
+</table>

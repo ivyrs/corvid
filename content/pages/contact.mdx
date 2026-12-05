@@ -4,21 +4,20 @@ theme: purple
 
 import PGP from "~/../public/pgp?raw";
 import sshKeys from "~/../public/ssh?raw";
+import ContactTable from "~/components/content/ContactTable.astro";
 
-| method    | address                             |
-| --------- | ----------------------------------- |
-| email     | ivy@ivy.rs                          |
-| signal    | [@ivyrs.78](/signal)                |
-| fediverse | [@ivy@ivy.rs](/@ivy)                |
-| codeberg  | [ivyrs](https://codeberg.org/ivyrs) |
-| github    | [ivyrs](https://github.com/ivyrs)   |
+<ContactTable />
 
 ## ssh keys
 
-<pre tabindex="0" role="region" aria-label="SSH public keys">
-	<code>
-		{sshKeys}
-	</code>
+<pre
+	class="code-block"
+	data-language="ssh"
+	tabindex="0"
+	role="region"
+	aria-label="SSH public keys"
+>
+	<code>{sshKeys.trim()}</code>
 </pre>
 
 `ivyro.se/ssh`
@@ -27,8 +26,14 @@ import sshKeys from "~/../public/ssh?raw";
 
 <details>
 	<summary>show key text</summary>
-	<pre tabindex="0" role="region" aria-label="PGP public key">
-		<code>{PGP}</code>
+	<pre
+		class="code-block"
+		data-language="pgp"
+		tabindex="0"
+		role="region"
+		aria-label="PGP public key"
+	>
+		<code>{PGP.trim()}</code>
 	</pre>
 </details>
 
