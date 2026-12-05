@@ -21,6 +21,7 @@ const { tag } = Astro.props;
 <Page
 	title={tag}
 	theme={sectionThemes.blog}
+	compact
 	feedBase={`/blog/tags/${encodeURIComponent(tag)}`}
 	microformat="feed"
 >

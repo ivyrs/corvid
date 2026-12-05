@@ -38,6 +38,10 @@ const pageSchema = baseSchema.extend({
 	icon: z.string().default("fa-solid fa-star"),
 	collection: z.boolean().default(false),
 	theme: theme.optional(),
+	// shorter header band, for short index-style pages
+	compact: z.boolean().default(false),
+	// header band drawn once, never animated
+	still: z.boolean().default(false),
 });
 
 const nowSchema = z.object({

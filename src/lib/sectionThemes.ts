@@ -73,9 +73,12 @@ export const sectionThemes = {
 	about: "purple",
 	blog: "blue",
 	collections: "yellow",
+	colophon: "pink",
 	now: "orange",
 	sites: "green",
 	status: "yin",
+	// rss orange
+	subscribe: "orange",
 } as const satisfies Record<string, Theme>;
 
 export type Section = keyof typeof sectionThemes;

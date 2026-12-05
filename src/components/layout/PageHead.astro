@@ -10,9 +10,28 @@ interface Props {
 	path?: string;
 	theme: Theme;
 	microformat?: "entry" | "feed";
+	// shorter band, for short index-style pages
+	compact?: boolean;
+	// draw the band once and never animate it
+	still?: boolean;
+	// full homepage palette instead of the section hue
+	rainbow?: boolean;
+	// small interaction hint under the title, e.g. "lost? click to scatter"
+	hint?: string;
 }
 
-const { title, desc, date, path, theme, microformat } = Astro.props;
+const {
+	title,
+	desc,
+	date,
+	path,
+	theme,
+	microformat,
+	compact = false,
+	still = false,
+	rainbow = false,
+	hint,
+} = Astro.props;
 const pathname = path ?? Astro.url.pathname;
 const heading = title ?? pathname.split("/").filter(Boolean).pop() ?? "~";
 ---
@@ -25,15 +44,21 @@ const heading = title ?? pathname.split("/").filter(Boolean).pop() ?? "~";
 >
 	<div
 		data-pixel-field
-		data-hue={theme}
+		data-hue={rainbow ? undefined : theme}
 		data-fps="12"
+		data-still={still ? "true" : undefined}
 		aria-hidden="true"
 		class="absolute inset-0 touch-pan-y bg-yang dark:bg-yin"
 	>
 		<canvas class="block [image-rendering:pixelated]"></canvas>
 	</div>
 
-	<div class="relative mt-20 w-fit max-w-full bg-yang pt-3 pr-6 pb-1 sm:mt-28 sm:pr-10 dark:bg-yin">
+	<div
+		class:list={[
+			"relative w-fit max-w-full bg-yang pt-3 pr-6 pb-1 sm:pr-10 dark:bg-yin",
+			compact ? "mt-10 sm:mt-14" : "mt-20 sm:mt-28",
+		]}
+	>
 		<Breadcrumbs path={path} />
 		<h1 class="mt-1 text-4xl leading-tight font-bold tracking-tight text-balance break-words text-yin sm:text-5xl dark:text-yang">
 			<span class:list={[microformat && "p-name"]}>{heading}</span>
@@ -58,8 +83,24 @@ const heading = title ?? pathname.split("/").filter(Boolean).pop() ?? "~";
 				/>
 			</div>
 		)}
+		{hint && !still && (
+			<p
+				aria-hidden="true"
+				class="page-hint mt-3 font-mono text-[0.65rem] tracking-[0.2em] uppercase text-(--section-accent)"
+			>
+				{hint}
+			</p>
+		)}
 	</div>
 </header>
+
+<style>
+	@media (prefers-reduced-motion: reduce) {
+		.page-hint {
+			display: none;
+		}
+	}
+</style>
 
 <script>
 	import { startPixelFields } from "~/lib/pixelField";

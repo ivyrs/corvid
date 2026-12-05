@@ -16,6 +16,11 @@ interface Props {
 	path?: string;
 	microformat?: "entry" | "feed";
 	theme?: Theme;
+	// header band options, see PageHead
+	compact?: boolean;
+	still?: boolean;
+	rainbow?: boolean;
+	hint?: string;
 }
 
 const {
@@ -29,6 +34,10 @@ const {
 	path,
 	microformat,
 	theme,
+	compact,
+	still,
+	rainbow,
+	hint,
 } = Astro.props;
 
 const sectionTheme = theme ?? themeForPath(Astro.url.pathname);
@@ -61,6 +70,10 @@ const permalink = new URL(Astro.url.pathname, site.url).href;
 				path={path}
 				theme={sectionTheme}
 				microformat={microformat}
+				compact={compact}
+				still={still}
+				rainbow={rainbow}
+				hint={hint}
 			/>
 		)}
 		{microformat === "entry" && (

@@ -74,7 +74,7 @@ const NEIGHBOURS: Record<Hue, [Hue, Hue]> = {
 	yellow: ["orange", "green"],
 	orange: ["red", "yellow"],
 	gray: ["yin", "purple"],
-	yin: ["gray", "purple"],
+	yin: ["gray", "gray"],
 };
 
 function shades(hue: Hue, dark: boolean): string[] {
@@ -220,11 +220,13 @@ export interface PixelFieldOptions {
 	hue?: Hue;
 	// animation rate; the field drifts at the same speed whatever this is
 	fps?: number;
+	// draw one frame and never animate or react (like reduced motion)
+	still?: boolean;
 }
 
 export function startPixelField(
 	canvas: HTMLCanvasElement,
-	{ hue, fps = DEFAULT_FPS }: PixelFieldOptions = {},
+	{ hue, fps = DEFAULT_FPS, still = false }: PixelFieldOptions = {},
 ): () => void {
 	const ctx = canvas.getContext("2d")!;
 	const host = canvas.parentElement!;
@@ -469,7 +471,8 @@ export function startPixelField(
 	}
 
 	function setRunning() {
-		const should = visible && !document.hidden && !reducedMotion.matches;
+		const should =
+			!still && visible && !document.hidden && !reducedMotion.matches;
 		if (should && !running) {
 			running = true;
 			requestAnimationFrame(tick);
@@ -528,7 +531,7 @@ export function startPixelField(
 	}
 
 	function onScroll() {
-		if (reducedMotion.matches) return;
+		if (still || reducedMotion.matches) return;
 		scrollDrift = window.scrollY * 0.004;
 	}
 
@@ -587,6 +590,7 @@ export function startPixelFields(root: ParentNode = document): void {
 		startPixelField(canvas, {
 			hue: host.dataset.hue as Hue | undefined,
 			fps: host.dataset.fps ? Number(host.dataset.fps) : undefined,
+			still: host.dataset.still === "true",
 		});
 	}
 }
