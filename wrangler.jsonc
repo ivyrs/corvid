@@ -13,8 +13,11 @@
 		"html_handling": "drop-trailing-slash"
 	},
 	// the cached copy of my teal.fm plays for /music (src/lib/music/data.ts).
-	// no id: wrangler provisions the namespace on the first deploy
-	"kv_namespaces": [{ "binding": "MUSIC" }],
+	// pinned rather than auto-provisioned: preview uploads don't provision,
+	// and previews share it with production (same plays either way)
+	"kv_namespaces": [
+		{ "binding": "MUSIC", "id": "e25d4acde271477799f9b107ba42a3d3" }
+	],
 	// keeps that copy current: new plays every few minutes, and a walk
 	// through the whole repo (in steps) on the first run and weekly after
 	"triggers": { "crons": ["*/5 * * * *"] },

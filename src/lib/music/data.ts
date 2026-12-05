@@ -11,6 +11,9 @@
 //   after rendering (stale-while-revalidate), and reloaded when the cron has
 //   written something newer.
 //
+// Where no cron runs (`astro dev`, preview versions), pages carry an
+// unfinished walk forward themselves, a little per request.
+//
 // Deletions are noticed per page: listRecords returns every record whose rkey
 // falls between the page's ends, so anything cached in that span that isn't on
 // the page has gone.
@@ -33,9 +36,14 @@ const TOP_UP_EVERY = 60 * 1000;
 const RELOAD_CHECK_EVERY = 60 * 1000;
 // walk the whole repo again (picks up deletions) this often
 const RESYNC_EVERY = 7 * 24 * 60 * 60 * 1000;
+// a walk is unfinished and nothing has been saved for this long: no cron is
+// running (`astro dev`, or a preview version, which never gets cron calls),
+// so pages walk instead
+const CRON_QUIET_AFTER = 10 * 60 * 1000;
 
 const KV_SNAPSHOT = "music:snapshot";
 const KV_SAVED_AT = "music:saved-at";
+const KV_CRON_AT = "music:cron-saved-at";
 
 const USER_AGENT = "corvid (+https://ivyro.se)";
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -65,6 +73,8 @@ class Store {
 	// newest snapshot this reflects (KV_SAVED_AT), and `version` as of then
 	savedAt = 0;
 	savedVersion = 0;
+	// when the cron last saved (KV_CRON_AT)
+	cronSavedAt = 0;
 
 	get complete() {
 		return this.fullAt != null;
@@ -286,19 +296,21 @@ export function useMusicKv(ns: Kv | undefined) {
 }
 const kv = () => binding;
 
-async function savedAtInKv(): Promise<number> {
+async function numberInKv(key: string): Promise<number> {
 	const v = await kv()
-		?.get(KV_SAVED_AT, "text")
+		?.get(key, "text")
 		.catch(() => null);
 	return Number(v) || 0;
 }
+const savedAtInKv = () => numberInKv(KV_SAVED_AT);
 
 async function loadFromKv(): Promise<Store | null> {
 	const ns = kv();
 	if (!ns) return null;
 	try {
-		const [savedAt, buf] = await Promise.all([
+		const [savedAt, cronSavedAt, buf] = await Promise.all([
 			savedAtInKv(),
+			numberInKv(KV_CRON_AT),
 			ns.get(KV_SNAPSHOT, "arrayBuffer"),
 		]);
 		if (!buf) return null;
@@ -306,6 +318,7 @@ async function loadFromKv(): Promise<Store | null> {
 		if (snap.v !== 1) return null;
 		const store = unpack(snap);
 		store.savedAt = savedAt;
+		store.cronSavedAt = cronSavedAt;
 		return store;
 	} catch (error) {
 		console.error("music: couldn't load the snapshot from KV:", error);
@@ -313,13 +326,17 @@ async function loadFromKv(): Promise<Store | null> {
 	}
 }
 
-async function saveToKv(store: Store) {
+async function saveToKv(store: Store, fromCron: boolean) {
 	const ns = kv();
 	if (!ns) return;
 	const savedAt = Date.now();
 	const version = store.version;
 	await ns.put(KV_SNAPSHOT, await gzip(JSON.stringify(pack(store))));
 	await ns.put(KV_SAVED_AT, String(savedAt));
+	if (fromCron) {
+		await ns.put(KV_CRON_AT, String(savedAt));
+		store.cronSavedAt = savedAt;
+	}
 	store.savedAt = savedAt;
 	store.savedVersion = version;
 }
@@ -476,7 +493,10 @@ async function freshState(): Promise<Store> {
 	return state;
 }
 
-async function sync(store: Store, { topUpFor = 0, walkFor = 0, save = false }) {
+async function sync(
+	store: Store,
+	{ topUpFor = 0, walkFor = 0, save = false, fromCron = false },
+) {
 	syncing = true;
 	const start = Date.now();
 	try {
@@ -485,7 +505,7 @@ async function sync(store: Store, { topUpFor = 0, walkFor = 0, save = false }) {
 			? await walkOn(store, Date.now() + walkFor)
 			: false;
 		if (save && (walked || store.version !== store.savedVersion))
-			await saveToKv(store);
+			await saveToKv(store, fromCron);
 	} catch (error) {
 		console.error("music: sync failed:", error);
 	} finally {
@@ -502,14 +522,18 @@ export async function getMusic(
 	waitUntil: (promise: Promise<unknown>) => void,
 ): Promise<Music> {
 	const store = await freshState();
+	// the cron does the long walk in production. without one, pages walk (and
+	// save) a little each time instead, within waitUntil's 30s
+	const noCron =
+		import.meta.env.DEV ||
+		(!store.complete && Date.now() - store.cronSavedAt > CRON_QUIET_AFTER);
+	const walking = noCron && !store.complete;
 	const stale = !store.syncedAt || Date.now() - store.syncedAt > TOP_UP_EVERY;
-	if (stale && !syncing) {
-		// the cron does the long walk in production. `astro dev` has no cron,
-		// so there pages walk (and save) a little each time instead
+	if ((stale || walking) && !syncing) {
 		const job = sync(store, {
-			topUpFor: 3000,
-			walkFor: import.meta.env.DEV ? 20000 : 0,
-			save: import.meta.env.DEV,
+			topUpFor: stale ? 3000 : 0,
+			walkFor: noCron ? 20000 : 0,
+			save: noCron,
 		});
 		waitUntil(job);
 		// with nothing cached at all, wait (a little) for the first page
@@ -534,5 +558,5 @@ export async function syncMusicStore(walkFor = 4 * 60 * 1000) {
 	const newer = !state || (await savedAtInKv()) > state.savedAt;
 	const store = (newer && (await loadFromKv())) || state || new Store();
 	state = store;
-	await sync(store, { topUpFor: 20000, walkFor, save: true });
+	await sync(store, { topUpFor: 20000, walkFor, save: true, fromCron: true });
 }
