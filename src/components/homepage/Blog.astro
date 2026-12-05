@@ -17,7 +17,7 @@ const older = posts.slice(2, 5);
 	microformat="h-feed"
 >
 	<div class="grid gap-6">
-		<div class="grid gap-4 sm:grid-cols-2">
+		<div class="grid gap-4">
 			{latest.map((post) => (
 				<article class="h-entry">
 					<a class="p-name u-url u-uid" href={`/blog/${post.id}`}>
@@ -36,22 +36,24 @@ const older = posts.slice(2, 5);
 			))}
 		</div>
 
-		<div class="grid gap-x-6 gap-y-4 sm:grid-cols-2 xl:grid-cols-3">
-			{older.map((post) => (
-				<article class="h-entry">
-					<a
-						href={`/blog/${post.id}`}
-						class="p-name u-url u-uid block"
-					>
-						{post.data.title}
-					</a>
+		{older.length > 0 && (
+			<div class="grid gap-4">
+				{older.map((post) => (
+					<article class="h-entry">
+						<a
+							href={`/blog/${post.id}`}
+							class="p-name u-url u-uid block"
+						>
+							{post.data.title}
+						</a>
 
-					<span class="text-yin-7 dark:text-yin-3">
-						<Date date={post.data.date} class="dt-published" />
-					</span>
-					<AuthorCard authorProperty hidden />
-				</article>
-			))}
-		</div>
+						<span class="text-yin-7 dark:text-yin-3">
+							<Date date={post.data.date} class="dt-published" />
+						</span>
+						<AuthorCard authorProperty hidden />
+					</article>
+				))}
+			</div>
+		)}
 	</div>
 </Block>
