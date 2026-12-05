@@ -3,7 +3,8 @@
 	"compatibility_date": "2026-11-23",
 	"compatibility_flags": ["global_fetch_strictly_public", "nodejs_compat"],
 	"name": "corvid",
-	"main": "@astrojs/cloudflare/entrypoints/server",
+	// astro's handler plus the cron below
+	"main": "./src/worker.ts",
 	"assets": {
 		"directory": "./dist",
 		"binding": "ASSETS",
@@ -11,6 +12,12 @@
 		// instead of redirecting to /about/
 		"html_handling": "drop-trailing-slash"
 	},
+	// the cached copy of my teal.fm plays for /music (src/lib/music/data.ts).
+	// no id: wrangler provisions the namespace on the first deploy
+	"kv_namespaces": [{ "binding": "MUSIC" }],
+	// keeps that copy current: new plays every few minutes, and a walk
+	// through the whole repo (in steps) on the first run and weekly after
+	"triggers": { "crons": ["*/5 * * * *"] },
 	"observability": {
 		"enabled": true
 	}

@@ -293,32 +293,8 @@
 	color: var(--muted);
 	font: 0.875rem var(--m-mono);
 }
-.music .syncline:empty {
-	display: none;
-}
-.music .syncline .acts {
-	display: flex;
-	gap: 0.25rem;
-}
-.music .syncline button {
-	color: var(--purple);
-	padding: 0 0.3rem;
-	cursor: pointer;
-}
-.music .syncline button::before {
-	content: "[";
-	color: var(--muted);
-}
-.music .syncline button::after {
-	content: "]";
-	color: var(--muted);
-}
-.music .syncline button:hover:not(:disabled) {
-	background: color-mix(in oklab, var(--purple) 12%, transparent);
-}
-.music .syncline button:disabled {
-	opacity: 0.5;
-	cursor: default;
+.music .syncline .note {
+	color: var(--orange);
 }
 
 /* ---- layout & sections --------------------------------------------------- */

@@ -1,5 +1,6 @@
-// /music pages. Each takes the app context and the hash route's params and
-// returns the page head, a density for its pixel field, and the body html.
+// /music pages, rendered on the worker. Each takes the context and the route's
+// query params and returns the page head, a density for its pixel field, and
+// the body html.
 // Visual language follows the rest of the site: path-like section headings
 // over a dashed rule in the section's accent, mono key/value lists, and
 // dithered pixel bands.
@@ -20,7 +21,7 @@ import type { Banner, Crumb, Params, RouteParams } from "./ui";
 
 const { esc, href, num, plural, one, all } = ui;
 
-/** what the views need from the app: the index plus memoised queries over it */
+/** what the views need: the index plus memoised queries over it (context.ts) */
 export interface Ctx {
 	idx: Index;
 	whoami: string;
@@ -52,7 +53,7 @@ const ACCENT: Record<Kind, Hue> = {
 	track: "blue",
 	album: "red",
 };
-const MUSIC: Crumb = { label: "music", href: "#/" };
+const MUSIC: Crumb = { label: "music", href: href("") };
 
 const isStep = (
 	v: unknown,
@@ -73,7 +74,7 @@ const arrow = (url: string, label: string) =>
 	`<a class="arrow" href="${esc(url)}">→ ${esc(label)}</a>`;
 const pageOf = (n: string | string[] | undefined) =>
 	Math.max(1, parseInt(one(n) ?? "", 10) || 1);
-const isoDate = (t: number) => st.ymd(new Date(t));
+const isoDate = (t: number) => st.ymd(t);
 
 /** Weekly listening across the plays' whole span, squeezed into `n` columns (0..1). */
 function densityOf(plays: Play[], n = 96): number[] {
@@ -208,7 +209,7 @@ export function home(S: Ctx, p: RouteParams): View {
 		density: densityOf(plays),
 		body: `
 		<div class="grid">
-			<div class="span4">${section("/var/log/scrobbles", ui.scrobbleTable(S.idx, plays, { limit: 10 }), { more: arrow("#/scrobbles", "/scrobbles"), accent: "green" })}</div>
+			<div class="span4">${section("/var/log/scrobbles", ui.scrobbleTable(S.idx, plays, { limit: 10 }), { more: arrow(href("scrobbles"), "/scrobbles"), accent: "green" })}</div>
 			<div class="span2">${section("/proc/" + esc(who.split("@")[0]), proc, { accent: "yin" })}</div>
 		</div>
 		${topSection("/top/artists", "artist", "artists", ar, "charts/artists")}
@@ -229,7 +230,6 @@ export function home(S: Ctx, p: RouteParams): View {
 	};
 }
 
-/** also what music.astro renders before the script runs */
 export const homeBanner: Banner = {
 	title: "music",
 	sub: 'what i’ve been listening to, scrobbled to <a href="https://teal.fm">teal.fm</a>',
@@ -239,13 +239,7 @@ export const homeBanner: Banner = {
 function yearList(S: Ctx): string {
 	const years = S.years();
 	if (!years.length) return "";
-	const counts = years.map(
-		(y) =>
-			[
-				y,
-				st.inRange(S.idx.plays, st.parseRange(String(y))).length,
-			] as const,
-	);
+	const counts = years.map((y) => [y, S.plays(String(y)).length] as const);
 	return `<dl class="kv">${counts
 		.map(
 			([y, n]) =>
@@ -699,5 +693,81 @@ export const notFound = (msg = "nothing here."): View => ({
 	title: "404",
 	banner: { title: "404", crumbs: [MUSIC], hue: "red" },
 	density: [],
-	body: `<div class="notfound"><p>${esc(msg)}</p><p>${arrow("#/", "/music")}</p></div>`,
+	body: `<div class="notfound"><p>${esc(msg)}</p><p>${arrow(href(""), "/music")}</p></div>`,
 });
+
+// ---- search ------------------------------------------------------------------
+
+function matches(S: Ctx, q: string) {
+	const needle = st.norm(q);
+	const find = <K extends Kind>(kind: K) =>
+		needle
+			? S.top(kind, "alltime").filter((e) =>
+					st.norm(e.name).includes(needle),
+				)
+			: [];
+	return {
+		artists: find("artist"),
+		tracks: find("track"),
+		albums: find("album"),
+	};
+}
+
+/** the search box's dropdown: a few of each, fetched by client.ts as you type */
+export function searchResults(S: Ctx, q: string): string {
+	const m = matches(S, q);
+	const groups = (
+		[
+			["artists", m.artists.slice(0, 6)],
+			["tracks", m.tracks.slice(0, 6)],
+			["albums", m.albums.slice(0, 4)],
+		] as const
+	).filter(([, l]) => l.length);
+	if (!groups.length) return '<div class="grp">no matches</div>';
+	return groups
+		.map(
+			([title, list]) =>
+				`<div class="grp">${title}</div>` +
+				(list as readonly Entry[])
+					.map((e) => {
+						const sub = ui.entrySub(e);
+						return `<a href="${esc(ui.entryHref(e))}">${ui.art(ui.entrySeed(e), ui.coverFor(S.idx, e))}
+						<span><b>${esc(e.name)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</span>
+						<em>${num(e.count)}</em></a>`;
+					})
+					.join(""),
+		)
+		.join("");
+}
+
+/** /music/search?q=…: where the search box goes without javascript, or on enter */
+export function search(S: Ctx, p: RouteParams): View {
+	const q = (one(p.q) || "").trim();
+	const m = matches(S, q);
+	const list = (title: string, kind: Kind, entries: Entry[]) =>
+		entries.length
+			? section(
+					`${title} <span class="muted">(${num(entries.length)})</span>`,
+					ui.chartTable(S.idx, entries, { limit: 50 }),
+					{ accent: ACCENT[kind] },
+				)
+			: "";
+	const found = m.artists.length + m.tracks.length + m.albums.length;
+	return {
+		title: q ? `search: ${q}` : "search",
+		banner: {
+			title: "search",
+			crumbs: [MUSIC],
+			sub: q ? `“${esc(q)}”` : undefined,
+			hue: "blue",
+		},
+		density: [],
+		body: !q
+			? ui.empty("search for an artist, track or album.")
+			: found
+				? list("/artists", "artist", m.artists) +
+					list("/tracks", "track", m.tracks) +
+					list("/albums", "album", m.albums)
+				: ui.empty(`nothing matches “${q}”.`),
+	};
+}
