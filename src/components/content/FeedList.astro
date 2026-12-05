@@ -1,0 +1,72 @@
+---
+import { places } from "~/data/places";
+import { site } from "~/site.config";
+
+const feeds = [
+	{ label: "blog posts", base: "/blog/feed" },
+	{ label: "/now posts", base: "/now/feed" },
+];
+const formats = ["rss", "atom", "json"];
+const fedi = places.find((place) => place.service === "mastodon");
+---
+
+<div class="feed-list">
+	{feeds.map(({ label, base }) => (
+		<section>
+			<h2>{label}</h2>
+			<div class="mt-1 mb-4 flex flex-col gap-1 font-mono text-sm">
+				{formats.map((format) => {
+					const url = new URL(`${base}.${format}`, site.url).href;
+					return (
+						<div class="flex flex-wrap items-baseline gap-x-3">
+							<span class="w-10 text-(--text-muted)">{format}</span>
+							<a href={`${base}.${format}`} class="min-w-0 break-all">
+								{url}
+							</a>
+							<button type="button" class="feed-copy" data-copy={url}>
+								copy
+							</button>
+						</div>
+					);
+				})}
+			</div>
+		</section>
+	))}
+
+	{fedi && (
+		<p>
+			or follow{" "}
+			<a href={fedi.href} rel="me">
+				{fedi.handle}
+			</a>{" "}
+			on the fediverse.
+		</p>
+	)}
+</div>
+
+<style>
+	.feed-copy {
+		color: var(--section-accent);
+		cursor: pointer;
+	}
+
+	.feed-copy:hover,
+	.feed-copy:focus-visible {
+		text-decoration: underline dashed;
+		text-underline-offset: 4px;
+	}
+</style>
+
+<script>
+	for (const button of document.querySelectorAll<HTMLButtonElement>(
+		".feed-copy[data-copy]",
+	)) {
+		button.addEventListener("click", async () => {
+			await navigator.clipboard.writeText(button.dataset.copy ?? "");
+			button.textContent = "copied!";
+			setTimeout(() => {
+				button.textContent = "copy";
+			}, 1500);
+		});
+	}
+</script>
