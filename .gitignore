@@ -47,3 +47,6 @@ content/blog/names-are-changing.mdx
 content/blog/fountain-pen-of-youth.mdx
 /fonts-src/aporetic
 /.wrangler
+
+# precomputed /music data (scripts/music.ts)
+/public/_music

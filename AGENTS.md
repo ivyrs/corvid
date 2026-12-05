@@ -15,6 +15,8 @@ With the tools already available:
 - `pnpm dev` — start the Astro development server.
 - `pnpm check` — run Astro/TypeScript diagnostics.
 - `pnpm lint` — run oxlint.
+- `pnpm music` — fetch my teal.fm plays and precompute `/music`'s data into
+  `public/_music/` (gitignored). `pnpm build` runs it first; dev needs it run once.
 - `pnpm build` — generate the production site in `dist/`.
 - `pnpm preview` — serve the production build locally.
 - `pnpm exec prettier --check <files>` — check formatting of changed files.
@@ -69,7 +71,8 @@ Font Awesome Pro SVGs under `src/icons/fa-pro/` are licensed, local, and
 intentionally gitignored. See that directory's README and reuse
 `src/components/ui/Icon.astro`. If a build lacks a Pro icon, report the missing
 asset rather than committing licensed SVGs or silently replacing the icon.
-Do not hand-edit or commit generated `dist/`, `.astro/`, or `node_modules/`.
+Do not hand-edit or commit generated `dist/`, `.astro/`, `public/_music/`, or
+`node_modules/`.
 
 There is no dedicated test script in `package.json`. For code/content changes,
 run `pnpm check`, `pnpm lint`, and `pnpm build`; report actual results and

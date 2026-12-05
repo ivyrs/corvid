@@ -5,7 +5,8 @@
   "packageManager": "pnpm@12.9.0",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "node scripts/music.ts && astro build",
+    "music": "node scripts/music.ts",
     "preview": "astro preview",
     "astro": "astro",
     "check": "astro check",

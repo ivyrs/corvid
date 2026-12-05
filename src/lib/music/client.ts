@@ -1,7 +1,7 @@
 // The little /music still does in the browser: pages arrive rendered from the
 // worker (src/pages/music/[...path].astro). This mounts the head's pixel
 // field, falls back through cover art candidates, runs the search box's
-// dropdown, and forwards old #/ links.
+// dropdown over the precomputed index, and forwards old #/ links.
 
 import { startPixelField, type Hue } from "~/lib/pixelField";
 
@@ -59,6 +59,81 @@ function covers(root: HTMLElement) {
 		if (img.complete && !img.naturalWidth) nextCover(img);
 }
 
+// the search index ships as a static file (scripts/music.ts); it's fetched
+// once, on the first keystroke
+type SearchIndex = {
+	artist: [string, number][];
+	track: [string, string[], number][];
+	album: [string, string, number][];
+};
+let index: Promise<SearchIndex | null> | undefined;
+const loadIndex = () =>
+	(index ??= fetch("/_music/search.json")
+		.then((r) => (r.ok ? (r.json() as Promise<SearchIndex>) : null))
+		.catch(() => null));
+
+const escapeHtml = (s: string) =>
+	s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const link = (path: string, params: [string, string][]) =>
+	"/music/" + path + "?" + new URLSearchParams(params).toString();
+
+function results(idx: SearchIndex, q: string): string {
+	const needle = q.toLowerCase();
+	const row = (href: string, name: string, sub: string, count: number) =>
+		`<a href="${escapeHtml(href)}"><span><b>${escapeHtml(name)}</b>${sub ? `<small>${escapeHtml(sub)}</small>` : ""}</span><em>${count.toLocaleString("en-GB")}</em></a>`;
+	const groups: [string, string[]][] = [
+		[
+			"artists",
+			idx.artist
+				.filter(([n]) => n.toLowerCase().includes(needle))
+				.slice(0, 6)
+				.map(([n, c]) => row(link("artist", [["name", n]]), n, "", c)),
+		],
+		[
+			"tracks",
+			idx.track
+				.filter(([n]) => n.toLowerCase().includes(needle))
+				.slice(0, 6)
+				.map(([n, a, c]) =>
+					row(
+						link("track", [
+							["title", n],
+							...a.map((x): [string, string] => ["artist", x]),
+						]),
+						n,
+						a.join(", "),
+						c,
+					),
+				),
+		],
+		[
+			"albums",
+			idx.album
+				.filter(([n]) => n.toLowerCase().includes(needle))
+				.slice(0, 4)
+				.map(([n, a, c]) =>
+					row(
+						link("album", [
+							["title", n],
+							["artist", a],
+						]),
+						n,
+						a,
+						c,
+					),
+				),
+		],
+	];
+	const html = groups
+		.filter(([, rows]) => rows.length)
+		.map(
+			([title, rows]) =>
+				`<div class="grp">${title}</div>${rows.join("")}`,
+		)
+		.join("");
+	return html || '<div class="grp">no matches</div>';
+}
+
 function search(root: HTMLElement) {
 	const form = root.querySelector<HTMLFormElement>("[data-music-search]");
 	const input = form?.querySelector("input");
@@ -66,35 +141,22 @@ function search(root: HTMLElement) {
 	if (!form || !input || !box) return;
 
 	let sel = -1;
-	let timer: ReturnType<typeof setTimeout> | undefined;
-	let pending: AbortController | undefined;
 	const close = () => {
 		box.hidden = true;
 		sel = -1;
 		input.setAttribute("aria-expanded", "false");
 	};
 
-	input.addEventListener("input", () => {
-		clearTimeout(timer);
-		pending?.abort();
+	input.addEventListener("input", async () => {
 		const q = input.value.trim();
 		if (!q) return close();
-		timer = setTimeout(async () => {
-			pending = new AbortController();
-			try {
-				const res = await fetch(
-					`/music/search?fragment&q=${encodeURIComponent(q)}`,
-					{ signal: pending.signal },
-				);
-				if (!res.ok || input.value.trim() !== q) return;
-				box.innerHTML = await res.text();
-				box.hidden = false;
-				input.setAttribute("aria-expanded", "true");
-				sel = -1;
-			} catch {
-				// aborted by the next keystroke, or offline: enter still searches
-			}
-		}, 120);
+		const idx = await loadIndex();
+		// no index (offline, say): enter still goes to the search page
+		if (!idx || input.value.trim() !== q) return;
+		box.innerHTML = results(idx, q);
+		box.hidden = false;
+		input.setAttribute("aria-expanded", "true");
+		sel = -1;
 	});
 
 	input.addEventListener("keydown", (e) => {

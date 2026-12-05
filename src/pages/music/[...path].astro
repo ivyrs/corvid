@@ -1,23 +1,31 @@
 ---
 // my teal.fm listening stats, maloja-style (formerly teal-ui on
-// music.ivyro.se). rendered per request on the worker from a cached copy of
-// the plays in my atproto repo (src/lib/music/data.ts): /music,
-// /music/charts/artists, /music/artist?name=…
+// music.ivyro.se). rendered per request on the worker from the precomputed
+// files scripts/music.ts ships with each build (src/lib/music/data.ts):
+// /music, /music/charts/artists, /music/artist?name=…
 import "~/styles/music.css";
 
 import Base from "~/layouts/Base.astro";
-import { getMusic } from "~/lib/music/data";
+import { MusicData } from "~/lib/music/data";
 import * as ui from "~/lib/music/ui";
 import * as views from "~/lib/music/views";
-import type { Ctx, View } from "~/lib/music/views";
+import type { View } from "~/lib/music/views";
+import { IVY_HANDLE } from "~/lib/status/atproto";
+import { author } from "~/site.config";
 
 export const prerender = false;
 
-const ROUTES: Record<string, (S: Ctx, p: ui.RouteParams) => View> = {
-	"": views.home,
-	"charts/artists": (S, p) => views.charts(S, p, "artists"),
-	"charts/tracks": (S, p) => views.charts(S, p, "tracks"),
-	"charts/albums": (S, p) => views.charts(S, p, "albums"),
+// like the homepage's /proc block: ivy@ivyro.se
+const whoami = `${author.name.split(" ")[0]}@${IVY_HANDLE}`;
+
+const ROUTES: Record<
+	string,
+	(M: MusicData, p: ui.RouteParams) => Promise<View>
+> = {
+	"": (M, p) => views.home(M, p, whoami),
+	"charts/artists": (M, p) => views.charts(M, p, "artists"),
+	"charts/tracks": (M, p) => views.charts(M, p, "tracks"),
+	"charts/albums": (M, p) => views.charts(M, p, "albums"),
 	scrobbles: views.scrobbles,
 	pulse: views.pulsePage,
 	artist: views.artist,
@@ -36,35 +44,15 @@ const nav = [
 
 const path = (Astro.params.path ?? "").replace(/^\/+|\/+$/g, "");
 const params = ui.paramsOf(Astro.url.searchParams);
-const cf = Astro.locals.cfContext;
-const music = await getMusic((promise) => cf?.waitUntil(promise));
-const S = music.ctx;
-
-// the search box's dropdown, fetched as you type
-if (path === "search" && Astro.url.searchParams.has("fragment")) {
-	return new Response(views.searchResults(S, ui.one(params.q) ?? ""), {
-		headers: {
-			"content-type": "text/html; charset=utf-8",
-			"cache-control": "public, max-age=60",
-		},
-	});
-}
-
-const empty = !S.idx.plays.length;
+const M = new MusicData(Astro.url.origin);
 const route = Object.hasOwn(ROUTES, path) ? ROUTES[path] : undefined;
-const view: View = empty
-	? { title: "music", banner: views.homeBanner, density: [], body: "" }
-	: route
-		? route(S, params)
-		: views.notFound();
+const view: View = route ? await route(M, params) : views.notFound();
 if (view.title === "404") Astro.response.status = 404;
 
-const status = [
-	empty ? "" : ui.plural(S.idx.plays.length, "scrobble"),
-	music.syncedAt ? `synced ${ui.ago(music.syncedAt)}` : "",
-]
-	.filter(Boolean)
-	.join(" · ");
+const meta = await M.meta();
+const status = meta
+	? `${ui.plural(meta.total, "scrobble")} · charts updated ${ui.ago(meta.builtAt)}`
+	: "";
 ---
 
 <Base
@@ -109,27 +97,10 @@ const status = [
 			</form>
 		</div>
 
-		{empty ? (
-			<div class="loading">
-				<h2>no scrobbles yet</h2>
-				<p>
-					my listening history is still being copied over from my
-					atproto repo. check back in a few minutes; the last few
-					plays are on <a href="/">the homepage</a>.
-				</p>
-			</div>
-		) : (
-			<Fragment set:html={view.body} />
-		)}
+		<Fragment set:html={view.body} />
 
 		<footer class="syncline">
 			<span>{status}</span>
-			{music.importing && !empty && (
-				<span class="note">
-					still importing my older scrobbles, so the numbers are short
-					for now
-				</span>
-			)}
 		</footer>
 	</main>
 </Base>

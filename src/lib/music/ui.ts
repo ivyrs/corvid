@@ -6,18 +6,16 @@ import type { Hue } from "~/lib/pixelField";
 import {
 	LOCALE,
 	TIME_ZONE,
-	albumKeyOf,
+	type Bucket,
+	type PerformanceRow,
+	type Step,
+} from "./cal";
+import {
 	artistKey,
 	certification,
-	trackKeyOf,
-	type Bucket,
 	type Entry,
-	type Index,
 	type Kind,
-	type PerformanceRow,
 	type Play,
-	type Step,
-	yearOf,
 } from "./stats";
 
 export type Param = string | string[] | number | null | undefined;
@@ -176,23 +174,9 @@ export const entrySub = (e: Entry) =>
 export const entrySeed = (e: Entry) =>
 	e.kind === "artist" ? e.name : `${e.name} ${entrySub(e)}`;
 
-export function coverFor(idx: Index, e: Entry): string[] | undefined {
-	if (e.kind === "artist") return idx.covers.artist.get(e.key);
-	if (e.kind === "track")
-		return (
-			idx.covers.track.get(e.key) ||
-			(e.album
-				? idx.covers.album.get(albumKeyOf(e.album, e.artists[0]))
-				: undefined)
-		);
-	return idx.covers.album.get(e.key);
-}
+export const coverFor = (e: Entry) => e.covers;
 
-export const playCover = (idx: Index, p: Play) =>
-	[
-		p.releaseMbId,
-		...(idx.covers.track.get(trackKeyOf(p.track, p.artists)) || []),
-	].filter((m): m is string => !!m);
+export const playCover = (p: Play) => (p.releaseMbId ? [p.releaseMbId] : []);
 
 /** `omit`: key of the artist whose page this is; don't repeat "artist –" when it's the only credit. */
 export function entryLabel(e: Entry, omit: string | null = null): string {
@@ -241,22 +225,22 @@ export function tabs(
 
 // ---- tiles (maloja's start page) ---------------------------------------------
 
-function tile(idx: Index, e: Entry, cls: "big" | "mid" | "small") {
+function tile(e: Entry, cls: "big" | "mid" | "small") {
 	const sub = entrySub(e);
 	return `<a class="tile ${cls}" href="${esc(entryHref(e))}" title="${esc(e.name)}${sub ? " — " + esc(sub) : ""} · ${plural(e.count, "scrobble")}">
-		${art(entrySeed(e), coverFor(idx, e), { size: cls === "big" ? 500 : 250 })}
+		${art(entrySeed(e), coverFor(e), { size: cls === "big" ? 500 : 250 })}
 		<span class="tag"><b>#${e.rank}</b> <span class="nm">${esc(e.name)}</span>${cls === "big" && sub ? `<small>${esc(sub)}</small>` : ""}${
 			cls === "big" ? `<em>${plural(e.count, "scrobble")}</em>` : ""
 		}</span>
 	</a>`;
 }
 
-export function tiles(idx: Index, entries: Entry[]): string {
+export function tiles(entries: Entry[]): string {
 	if (!entries.length) return empty("nothing scrobbled in this period.");
 	const blank = '<div class="tile blank"></div>';
 	const fill = (list: Entry[], n: number, cls: "big" | "mid" | "small") =>
 		Array.from({ length: n }, (_, i) =>
-			list[i] ? tile(idx, list[i], cls) : blank,
+			list[i] ? tile(list[i], cls) : blank,
 		).join("");
 	return `<div class="tiles">
 		<div class="tblock b1">${fill(entries.slice(0, 1), 1, "big")}</div>
@@ -270,7 +254,6 @@ export function tiles(idx: Index, entries: Entry[]): string {
 export const empty = (msg: string) => `<p class="empty">${esc(msg)}</p>`;
 
 export function chartTable(
-	idx: Index,
 	entries: Entry[],
 	{
 		limit = Infinity,
@@ -284,7 +267,7 @@ export function chartTable(
 		const prevRank = offset + i > 0 ? entries[offset + i - 1].rank : null;
 		return `<tr>
 			<td class="rank">${e.rank === prevRank ? "" : "#" + e.rank}</td>
-			<td class="thumb">${art(entrySeed(e), coverFor(idx, e))}</td>
+			<td class="thumb">${art(entrySeed(e), coverFor(e))}</td>
 			<td class="label">${entryLabel(e, omit)} ${e.kind !== "artist" ? certBadge(e.kind, e.count) : ""}</td>
 			<td class="barcell"><div class="bar" style="--w:${(e.count / max) * 100}%"></div></td>
 			<td class="count"><a href="${esc(entryHref(e))}">${num(e.count)}</a></td>
@@ -294,7 +277,6 @@ export function chartTable(
 }
 
 export function scrobbleTable(
-	idx: Index,
 	plays: Play[],
 	{ limit = Infinity, offset = 0, showAlbum = false } = {},
 ): string {
@@ -305,7 +287,7 @@ export function scrobbleTable(
 		.map(
 			(p) => `<tr>
 			<td class="time"><time datetime="${new Date(p.time).toISOString()}" title="${esc(dateTime(p.time))}">${esc(ago(p.time, now))}</time></td>
-			<td class="thumb">${art(`${p.track} ${p.artists.join(", ")}`, playCover(idx, p))}</td>
+			<td class="thumb">${art(`${p.track} ${p.artists.join(", ")}`, playCover(p))}</td>
 			<td class="label"><span class="by">${artistLinks(p.artists)}</span> ${trackLink(p.track, p.artists)}${
 				showAlbum && p.album
 					? ` <span class="on">on ${albumLink(p.album, p.artists[0])}</span>`
@@ -343,26 +325,6 @@ export function pulseTable(
 		.join("")}</table>`;
 }
 
-const shortFmt = {
-	day: new Intl.DateTimeFormat(LOCALE, {
-		timeZone: TIME_ZONE,
-		weekday: "narrow",
-	}),
-	week: new Intl.DateTimeFormat(LOCALE, {
-		timeZone: TIME_ZONE,
-		day: "numeric",
-		month: "short",
-	}),
-	month: new Intl.DateTimeFormat(LOCALE, {
-		timeZone: TIME_ZONE,
-		month: "short",
-	}),
-};
-const shortLabel = (b: Bucket, step: Step) =>
-	step === "year"
-		? String(yearOf(b.from))
-		: shortFmt[step].format(new Date(b.from));
-
 /** Labelled column chart for a handful of recent buckets. */
 export function columns(
 	buckets: Bucket[],
@@ -378,7 +340,7 @@ export function columns(
 		<a href="${esc(href(route, { ...linkParams, in: b.spec }))}" title="${esc(b.label)}: ${plural(b.count, "scrobble")}">
 			<span class="v">${b.count ? num(b.count) : ""}</span>
 			<span class="c"><i style="--h:${(b.count / max) * 100}%"></i></span>
-			<span class="l">${(buckets.length - 1 - i) % every ? "" : esc(shortLabel(b, step))}</span>
+			<span class="l">${(buckets.length - 1 - i) % every ? "" : esc(b.short)}</span>
 		</a>`,
 		)
 		.join("")}</div>`;
