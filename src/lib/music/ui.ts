@@ -1,8 +1,11 @@
-// HTML-string components for /music. Every piece of record text goes
-// through esc(): play records are written by whatever scrobbler I use.
+// HTML-string components for /music, rendered on the worker. Every piece of
+// record text goes through esc(): play records are written by whatever
+// scrobbler I use.
 
 import type { Hue } from "~/lib/pixelField";
 import {
+	LOCALE,
+	TIME_ZONE,
 	albumKeyOf,
 	artistKey,
 	certification,
@@ -14,11 +17,12 @@ import {
 	type PerformanceRow,
 	type Play,
 	type Step,
+	yearOf,
 } from "./stats";
 
 export type Param = string | string[] | number | null | undefined;
 export type Params = Record<string, Param>;
-/** route params as read from the hash: repeated keys become arrays */
+/** route params as read from the query string: repeated keys become arrays */
 export type RouteParams = Record<string, string | string[] | undefined>;
 
 const ESCAPES: Record<string, string> = {
@@ -46,22 +50,33 @@ export function href(route: string, params: Params = {}): string {
 		else q.set(k, String(v));
 	}
 	const s = q.toString();
-	return "#/" + route + (s ? "?" + s : "");
+	return "/music" + (route ? "/" + route : "") + (s ? "?" + s : "");
 }
 
-const nf = new Intl.NumberFormat();
+/** a URL's query string as route params */
+export function paramsOf(search: URLSearchParams): RouteParams {
+	const p: RouteParams = {};
+	for (const k of new Set(search.keys())) {
+		const values = search.getAll(k);
+		p[k] = values.length > 1 ? values : values[0];
+	}
+	return p;
+}
+
+const nf = new Intl.NumberFormat(LOCALE);
 export const num = (n: number) => nf.format(n);
 export const plural = (n: number, w: string) =>
 	`${num(n)} ${w}${n === 1 ? "" : "s"}`;
 
-const dtf = new Intl.DateTimeFormat(undefined, {
+const dtf = new Intl.DateTimeFormat(LOCALE, {
+	timeZone: TIME_ZONE,
 	day: "numeric",
 	month: "short",
 	year: "numeric",
 	hour: "2-digit",
 	minute: "2-digit",
 });
-const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
+const rtf = new Intl.RelativeTimeFormat(LOCALE, { numeric: "auto" });
 export const dateTime = (t: number) => dtf.format(new Date(t));
 export function ago(t: number, now = Date.now()): string {
 	const s = (now - t) / 1000;
@@ -106,17 +121,10 @@ export const coverUrl = (mbid: string, size: number | string = 250) =>
 	`https://coverartarchive.org/release/${mbid}/front-${size}`;
 
 /**
- * A cover failed to load: fall through the candidate releases, then reveal
- * the gradient underneath. Wired up as a capturing error listener in app.ts.
+ * Square artwork: a hashed gradient with initials, under cover art archive art
+ * when there are mbids. If a cover fails, client.ts falls through the rest of
+ * data-rest, then reveals the gradient.
  */
-export function nextCover(img: HTMLImageElement) {
-	const [next, ...rest] = (img.dataset.rest || "").split(" ").filter(Boolean);
-	if (!next) return img.remove();
-	img.dataset.rest = rest.join(" ");
-	img.src = coverUrl(next, img.dataset.size);
-}
-
-/** Square artwork: a hashed gradient with initials, under cover art archive art when there are mbids. */
 export function art(
 	seed: string,
 	mbids: string | string[] | null | undefined,
@@ -336,16 +344,23 @@ export function pulseTable(
 }
 
 const shortFmt = {
-	day: new Intl.DateTimeFormat(undefined, { weekday: "narrow" }),
-	week: new Intl.DateTimeFormat(undefined, {
+	day: new Intl.DateTimeFormat(LOCALE, {
+		timeZone: TIME_ZONE,
+		weekday: "narrow",
+	}),
+	week: new Intl.DateTimeFormat(LOCALE, {
+		timeZone: TIME_ZONE,
 		day: "numeric",
 		month: "short",
 	}),
-	month: new Intl.DateTimeFormat(undefined, { month: "short" }),
+	month: new Intl.DateTimeFormat(LOCALE, {
+		timeZone: TIME_ZONE,
+		month: "short",
+	}),
 };
 const shortLabel = (b: Bucket, step: Step) =>
 	step === "year"
-		? String(new Date(b.from).getFullYear())
+		? String(yearOf(b.from))
 		: shortFmt[step].format(new Date(b.from));
 
 /** Labelled column chart for a handful of recent buckets. */
@@ -439,21 +454,16 @@ export interface Banner {
 
 /**
  * The page head: a pixel field band with the title box cut out of it, the same
- * shape as PageHead.astro. The field is mounted by app.ts; its density (my
- * weekly listening over the page's plays) is set separately so streaming
- * plays don't restart it.
+ * shape as PageHead.astro. client.ts mounts the field, shaped by `density`:
+ * my weekly listening over the page's plays.
  */
-export function banner({
-	title,
-	crumbs = [],
-	sub,
-	hue: h,
-	cover,
-	big,
-}: Banner): string {
+export function banner(
+	{ title, crumbs = [], sub, hue: h, cover, big }: Banner,
+	density: number[] = [],
+): string {
 	const trail = [{ label: "ivyro.se", href: "/" }, ...crumbs];
 	return `<header class="banner ac-${h || "purple"}${big ? " big" : ""}">
-		<div class="field" data-music-field${h ? ` data-hue="${h}"` : ""} aria-hidden="true"><canvas></canvas></div>
+		<div class="field" data-music-field${h ? ` data-hue="${h}"` : ""} data-density="${density.map((d) => d.toFixed(2)).join(" ")}" aria-hidden="true"><canvas></canvas></div>
 		<div class="titlebox">
 			${cover ? art(cover.seed, cover.mbids, { cls: "cover" }) : ""}
 			<div>

@@ -14,10 +14,8 @@ export interface Play {
 	album: string | null;
 	duration: number | null;
 	releaseMbId: string | null;
-	recordingMbId: string | null;
 	originUrl: string | null;
 	service: string | null;
-	client: string | null;
 }
 
 interface EntryBase {
@@ -126,21 +124,33 @@ export function normalizePlay(value: unknown, id?: string | null): Play | null {
 				? duration
 				: null,
 		releaseMbId: cleanMbid(v.releaseMbId),
-		recordingMbId: cleanMbid(v.recordingMbId),
 		originUrl: /^https?:\/\//i.test(origin) ? origin : null,
 		service:
 			hostOf(str(v.musicServiceUri)) ||
 			str(v.musicServiceBaseDomain) ||
 			hostOf(origin) ||
 			null,
-		client: str(v.submissionClientAgent) || null,
 	};
 }
 
 // ---- identity keys -----------------------------------------------------------
 
-export const norm = (s: string) =>
-	String(s).normalize("NFKC").toLowerCase().replace(/\s+/g, " ").trim();
+// called for every play's artists and title, again and again: memoised
+// (bounded) since the same few thousand names come round constantly
+const normed = new Map<string, string>();
+export function norm(s: string): string {
+	let n = normed.get(s);
+	if (n === undefined) {
+		n = String(s)
+			.normalize("NFKC")
+			.toLowerCase()
+			.replace(/\s+/g, " ")
+			.trim();
+		if (normed.size > 200000) normed.clear();
+		normed.set(s, n);
+	}
+	return n;
+}
 export const artistKey = (name: string) => norm(name);
 export const trackKeyOf = (title: string, artists: string[]) =>
 	artists.map(norm).sort().join("\u001f") + "\u001e" + norm(title);
@@ -155,31 +165,84 @@ export const hasArtist = (p: Play, key: string) =>
 
 // ---- time --------------------------------------------------------------------
 
+// pages render on the worker, which runs in UTC: days, weeks and years are
+// mine, in London. offsets only change on the hour, so they're memoised per
+// quarter hour (bounded; cleared when it fills up)
+export const TIME_ZONE = "Europe/London";
+export const LOCALE = "en-GB";
+
+const partsFmt = new Intl.DateTimeFormat("en-US", {
+	timeZone: TIME_ZONE,
+	hourCycle: "h23",
+	year: "numeric",
+	month: "numeric",
+	day: "numeric",
+	hour: "numeric",
+	minute: "numeric",
+	second: "numeric",
+});
+const offsets = new Map<number, number>();
+
+/** ms to add to an instant to read TIME_ZONE's wall clock in UTC fields */
+function offsetAt(t: number): number {
+	const slot = Math.floor(t / 900000);
+	let off = offsets.get(slot);
+	if (off === undefined) {
+		const at = slot * 900000;
+		const f: Record<string, number> = {};
+		for (const p of partsFmt.formatToParts(at))
+			if (p.type !== "literal") f[p.type] = +p.value;
+		off =
+			Date.UTC(f.year, f.month - 1, f.day, f.hour, f.minute, f.second) -
+			at;
+		if (offsets.size > 5000) offsets.clear();
+		offsets.set(slot, off);
+	}
+	return off;
+}
+
+/** TIME_ZONE's wall clock at `t`, as a Date to read with getUTC* */
+export const wall = (t: number) => new Date(t + offsetAt(t));
+/** the instant a wall clock Date (UTC fields) names */
+export function fromWall(w: Date): number {
+	const guess = +w - offsetAt(+w);
+	return +w - offsetAt(guess);
+}
+
 export function startOf(d: Date | number, step: Step, weekStart = 1): Date {
-	const x = new Date(d);
-	x.setHours(0, 0, 0, 0);
+	const x = wall(+d);
+	x.setUTCHours(0, 0, 0, 0);
 	if (step === "week")
-		x.setDate(x.getDate() - ((x.getDay() - weekStart + 7) % 7));
-	else if (step === "month") x.setDate(1);
-	else if (step === "year") x.setMonth(0, 1);
-	return x;
+		x.setUTCDate(x.getUTCDate() - ((x.getUTCDay() - weekStart + 7) % 7));
+	else if (step === "month") x.setUTCDate(1);
+	else if (step === "year") x.setUTCMonth(0, 1);
+	return new Date(fromWall(x));
 }
 
 export function addStep(d: Date | number, step: Step, n = 1): Date {
-	const x = new Date(d);
-	if (step === "day") x.setDate(x.getDate() + n);
-	else if (step === "week") x.setDate(x.getDate() + 7 * n);
-	else if (step === "month") x.setMonth(x.getMonth() + n);
-	else x.setFullYear(x.getFullYear() + n);
-	return x;
+	const x = wall(+d);
+	if (step === "day") x.setUTCDate(x.getUTCDate() + n);
+	else if (step === "week") x.setUTCDate(x.getUTCDate() + 7 * n);
+	else if (step === "month") x.setUTCMonth(x.getUTCMonth() + n);
+	else x.setUTCFullYear(x.getUTCFullYear() + n);
+	return new Date(fromWall(x));
 }
 
+/** midnight at the start of a calendar date, in TIME_ZONE */
+const dateAt = (y: number, m: number, d = 1) =>
+	new Date(fromWall(new Date(Date.UTC(y, m, d))));
+
+/** calendar year of an instant, in TIME_ZONE */
+export const yearOf = (t: number) => wall(t).getUTCFullYear();
+
 const pad = (n: number) => String(n).padStart(2, "0");
-export const ymd = (d: Date) =>
-	`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+export function ymd(d: Date | number): string {
+	const w = wall(+d);
+	return `${w.getUTCFullYear()}-${pad(w.getUTCMonth() + 1)}-${pad(w.getUTCDate())}`;
+}
 
 const fmt = (opts: Intl.DateTimeFormatOptions) => {
-	const f = new Intl.DateTimeFormat(undefined, opts);
+	const f = new Intl.DateTimeFormat(LOCALE, { timeZone: TIME_ZONE, ...opts });
 	return (d: Date) => f.format(d);
 };
 const fmtDay = fmt({
@@ -193,11 +256,10 @@ const fmtMonth = fmt({ month: "long", year: "numeric" });
 
 /** Spec string for the bucket of `step` starting at `from` (used in links). */
 export function bucketSpec(from: number, step: Step): string {
-	const d = new Date(from);
-	if (step === "day") return ymd(d);
-	if (step === "week") return "w" + ymd(d);
-	if (step === "month") return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
-	return String(d.getFullYear());
+	if (step === "day") return ymd(from);
+	if (step === "week") return "w" + ymd(from);
+	if (step === "month") return ymd(from).slice(0, 7);
+	return String(yearOf(from));
 }
 
 export function bucketLabel(from: number, step: Step): string {
@@ -205,7 +267,7 @@ export function bucketLabel(from: number, step: Step): string {
 	if (step === "day") return fmtDay(d);
 	if (step === "week") return "week of " + fmtShortDay(d);
 	if (step === "month") return fmtMonth(d);
-	return String(d.getFullYear());
+	return String(yearOf(from));
 }
 
 /**
@@ -237,15 +299,15 @@ export function parseRange(spec: string | undefined, now = new Date()): Range {
 	}
 	let m: RegExpExecArray | null;
 	if (spec && (m = /^(w)?(\d{4})-(\d{2})-(\d{2})$/.exec(spec))) {
-		const d = new Date(+m[2], +m[3] - 1, +m[4]);
+		const d = dateAt(+m[2], +m[3] - 1, +m[4]);
 		return m[1]
 			? mk(startOf(d, "week"), "week", null, spec)
 			: mk(d, "day", null, spec);
 	}
 	if (spec && (m = /^(\d{4})-(\d{2})$/.exec(spec)))
-		return mk(new Date(+m[1], +m[2] - 1, 1), "month", null, spec);
+		return mk(dateAt(+m[1], +m[2] - 1), "month", null, spec);
 	if (spec && (m = /^(\d{4})$/.exec(spec)))
-		return mk(new Date(+m[1], 0, 1), "year", null, spec);
+		return mk(dateAt(+m[1], 0), "year", null, spec);
 	return {
 		spec: "alltime",
 		from: -Infinity,
@@ -258,7 +320,18 @@ export function parseRange(spec: string | undefined, now = new Date()): Range {
 /** plays must be sorted newest first. */
 export function inRange(plays: Play[], range: Range): Play[] {
 	if (range.from === -Infinity && range.to === Infinity) return plays;
-	return plays.filter((p) => p.time >= range.from && p.time < range.to);
+	// first index whose play is older than t
+	const olderThan = (t: number) => {
+		let lo = 0;
+		let hi = plays.length;
+		while (lo < hi) {
+			const mid = (lo + hi) >> 1;
+			if (plays[mid].time >= t) lo = mid + 1;
+			else hi = mid;
+		}
+		return lo;
+	};
+	return plays.slice(olderThan(range.to), olderThan(range.from));
 }
 
 // ---- charts ------------------------------------------------------------------
