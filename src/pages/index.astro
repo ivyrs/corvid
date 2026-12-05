@@ -8,6 +8,7 @@ import Blog from "~/components/homepage/Blog.astro";
 import Now from "~/components/homepage/Now.astro";
 import OtherSites from "~/components/homepage/OtherSites.astro";
 import Etc from "~/components/homepage/Etc.astro";
+import NeatPet from "~/components/homepage/NeatPet.astro";
 ---
 
 <Base showHeader={false}>
@@ -36,8 +37,12 @@ import Etc from "~/components/homepage/Etc.astro";
 				<Blog />
 			</div>
 
-			<div class="md:col-span-3">
+			<div class="md:col-span-2">
 				<OtherSites />
+			</div>
+
+			<div class="md:col-span-2">
+				<NeatPet />
 			</div>
 
 			<div class="md:col-span-2">
