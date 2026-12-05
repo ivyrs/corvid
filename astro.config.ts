@@ -60,6 +60,9 @@ export default defineConfig({
 	// forever, and these targets may move
 	redirects: {
 		"/flake": { status: 302, destination: "https://github.com/ivyrs/nix" },
+		// omg.lol keeps the current signal username link
+		"/signal": { status: 302, destination: "https://ivy.url.lol/signal" },
+		"/@ivy": { status: 302, destination: "https://fedi.ivy.rs/@ivy" },
 		"/keyboard": {
 			status: 302,
 			destination:
