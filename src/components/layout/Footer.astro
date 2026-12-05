@@ -12,23 +12,60 @@ const commitLink =
 	sha === "unknown" ? sourceLink : `${sourceLink}/commit/${sha}`;
 ---
 
-<footer class="mt-4 page-rule w-full text-sm text-yin-7 dark:text-yin-3 md:flex md:gap-6">
-	<div>
+<footer class="mt-12 w-full text-sm text-yin-7 dark:text-yin-3">
+	<div aria-hidden="true" class="footer-strip mb-3 h-1.5 w-full"></div>
+	<div class="md:flex md:gap-6">
+		<div>
+			<p>
+				(c){" "}
+				<a href={author.url} rel="author">
+					{author.name}
+				</a>{" "}
+				2025-2026
+			</p>
+			<p>
+				<a href={sourceLink}>ivyrs/corvid</a>@
+				<a href={commitLink}>{shortSha}</a>
+			</p>
+			<a href="/colophon">/colophon</a>
+		</div>
+		<p class="italic">{footerReminders()}</p>
 		<p>
-			(c){" "}
-			<a href={author.url} rel="author">
-				{author.name}
-			</a>{" "}
-			2025-2026
+			<ThemeToggle />
 		</p>
-		<p>
-			<a href={sourceLink}>ivyrs/corvid</a>@
-			<a href={commitLink}>{shortSha}</a>
-		</p>
-		<a href="/colophon">/colophon</a>
 	</div>
-	<p class="italic">{footerReminders()}</p>
-	<p>
-		<ThemeToggle />
-	</p>
 </footer>
+
+<style>
+	/* the section colours, broken into a 3px checkerboard like the pixel fields */
+	.footer-strip {
+		background-image: linear-gradient(
+			90deg,
+			var(--color-purple-6),
+			var(--color-blue-6),
+			var(--color-green-8),
+			var(--color-yellow-8),
+			var(--color-orange-7),
+			var(--color-pink-8)
+		);
+		mask: conic-gradient(
+				#000 25%,
+				transparent 0 50%,
+				#000 0 75%,
+				transparent 0
+			)
+			0 0 / 6px 6px;
+	}
+
+	:global(.dark) .footer-strip {
+		background-image: linear-gradient(
+			90deg,
+			var(--color-purple-2),
+			var(--color-blue-2),
+			var(--color-green-3),
+			var(--color-yellow-3),
+			var(--color-orange-3),
+			var(--color-pink-3)
+		);
+	}
+</style>

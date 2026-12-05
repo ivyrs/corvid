@@ -65,10 +65,6 @@ svg[data-icon] {
 	vertical-align: middle;
 }
 
-.page-rule {
-	@apply max-w-2xl;
-}
-
 .corvid-image {
 	display: block;
 	width: fit-content;
