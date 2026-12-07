@@ -22,6 +22,12 @@ const {
 	showFooter = true,
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, site.url).href;
+
+// page views are counted by NeatStats (https://neatstats.net/docs/about): no
+// cookies or stored ip addresses, and nothing is sent under Do Not Track or
+// Global Privacy Control. production builds only, so dev visits don't count.
+// no integrity attribute on the script: neatstats updates it in place
+const countViews = import.meta.env.PROD;
 ---
 
 <!doctype html>
@@ -45,5 +51,11 @@ const canonical = new URL(Astro.url.pathname, site.url).href;
 		<slot />
 
 		{showFooter && <Footer />}
+
+		{countViews && <script
+			is:inline
+			src="https://neatstats.net/view.js"
+			defer
+		></script>}
 	</body>
 </html>
