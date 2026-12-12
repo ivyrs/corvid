@@ -138,3 +138,8 @@ User-agent: YandexAdditionalBot
 User-agent: YouBot
 User-agent: ZanistaBot
 Disallow: /
+
+# /music's filter pages (artist × track × period × …) link to each other
+# without end; crawlers get the /music overview only
+User-agent: *
+Disallow: /music/
