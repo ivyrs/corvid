@@ -1,5 +1,6 @@
 import { author, site } from "~/site.config";
 import type { Commit, Discord, Listening, Post } from "~/lib/status";
+import { ago } from "~/lib/status/format";
 
 // discord's component embeds: a link preview built from the same components
 // bots use in messages, read from a json block in <head> when someone pastes
@@ -69,7 +70,7 @@ export const embedBytes = (embed: ComponentEmbed) =>
 	new TextEncoder().encode(serializeEmbed(embed)).length;
 
 // text from elsewhere (track names, commit messages, posts) shouldn't turn
-// into discord markdown, masked links or <t:…>-style tags. it never starts a
+// into discord markdown, masked links or <…> tags. it never starts a
 // line, so headings, lists and quotes can't happen
 export function escapeMarkdown(text: string): string {
 	return text.replace(/[\\*_~`|[\]<]/g, "\\$&");
@@ -88,10 +89,9 @@ function oneLine(text: string, max: number): string {
 
 const link = (text: string, url: string) => `[${escapeMarkdown(text)}](${url})`;
 
-// rendered by each discord client in the reader's own time, so it stays
-// right however long discord keeps the preview around
-const relative = (date: string | number) =>
-	`<t:${Math.floor(new Date(date).getTime() / 1000)}:R>`;
+// link previews don't render <t:…:R> timestamps, so this is as of when
+// discord fetched the page (like the homepage feeds before LiveRefresh)
+const relative = (date: string | number) => ago(date);
 
 // the same colours as the dot next to my status on the homepage
 const PRESENCE: Record<Discord["status"], [dot: string, label: string]> = {
@@ -180,10 +180,12 @@ export function homeEmbed(status: HomeStatus): ComponentEmbed {
 									divider: true,
 									spacing: 1,
 								} as const,
-								{
-									type: 10,
-									content: lines.join("\n"),
-								} as const,
+								// a single newline inside one text display renders as
+								// a space in link previews, so each line gets its own
+								...lines.map(
+									(content) =>
+										({ type: 10, content }) as const,
+								),
 							]
 						: []),
 					{
