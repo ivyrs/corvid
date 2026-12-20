@@ -13,15 +13,17 @@ import Commits from "~/components/homepage/Commits.astro";
 import Listens from "~/components/homepage/Listens.astro";
 import Posts from "~/components/homepage/Posts.astro";
 import { getHomeStatus } from "~/lib/status";
+import { homeEmbed } from "~/lib/discordEmbed";
 
 // rendered per request on the worker, so /proc/ivy and the feeds arrive with
 // live data (and LiveRefresh keeps them current after that)
 export const prerender = false;
 
-const { discord, listening, commits, posts } = await getHomeStatus();
+const status = await getHomeStatus();
+const { discord, listening, commits, posts } = status;
 ---
 
-<Base showHeader={false}>
+<Base showHeader={false} discordEmbed={homeEmbed(status)}>
 	<main id="content" class="flex" tabindex="-1">
 		<div class="grid w-full grid-cols-1 md:grid-cols-6 gap-y-8 md:gap-x-8">
 			<div class="md:col-span-6">

@@ -4,11 +4,19 @@ interface Props {
 	desc?: string;
 	feedBase?: string;
 	canonical: string;
+	discordEmbed?: ComponentEmbed;
 }
 import { site, author } from "~/site.config";
+import { serializeEmbed, type ComponentEmbed } from "~/lib/discordEmbed";
 import { titleConstructor, descriptionConstructor } from "~/lib/meta";
 import { clacksString } from "~/lib/fun";
-const { title, desc, feedBase = "/blog/feed", canonical } = Astro.props;
+const {
+	title,
+	desc,
+	feedBase = "/blog/feed",
+	canonical,
+	discordEmbed,
+} = Astro.props;
 ---
 
 <head>
@@ -62,6 +70,16 @@ const { title, desc, feedBase = "/blog/feed", canonical } = Astro.props;
 	<meta property="og:type" content="website" />
 	<meta property="og:url" content={canonical} />
 	<meta property="og:image" content={author.photo} />
+
+	{/* discord replaces the og preview with this when it can */}
+	{discordEmbed && (
+		<script
+			is:inline
+			id="discord:component-embed"
+			type="application/json"
+			set:html={serializeEmbed(discordEmbed)}
+		></script>
+	)}
 
 	<link
 		rel="apple-touch-icon"
